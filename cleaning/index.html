@@ -378,9 +378,10 @@ function blockLines(room, date, cell, roomInfo) {
     lines.push('[작은수건] ' + cell.small);
     lines.push('[큰 수건] ' + cell.big);
   }
-  (cell.notes || []).forEach(function (t) { lines.push('* ' + t); });
+  (cell.notes || []).forEach(function (t) { lines.push(noteLine(t)); });
   return lines;
 }
+function noteLine(t) { t = String(t).trim(); return /^[*\-·•▪.]/.test(t) ? t : '* ' + t; }
 function copyText(date, cells, roomInfos) {
   var head = '[' + mdLabel(date) + ' 청소일정]';
   var blocks = [];
@@ -432,8 +433,18 @@ function diffBoard(days, snapshot, today) {
 }
 
 
+function noteOnlyLines(ch) {
+  if (ch.kind !== '변경' || !ch.cell) return null;
+  var sep = ' · ' + ICON.note + ' ', a = String(ch.after), b = String(ch.before), ia = a.indexOf(sep), ib = b.indexOf(sep);
+  if ((ia < 0 ? a : a.slice(0, ia)) !== (ib < 0 ? b : b.slice(0, ib))) return null;
+  var bn = ib < 0 ? '' : b.slice(ib + sep.length), notes = ch.cell.notes || [];
+  var had = function (t) { return bn === t || bn.indexOf(t + ', ') === 0 || bn.indexOf(', ' + t + ', ') >= 0 || (bn.length > t.length && bn.slice(-(t.length + 2)) === ', ' + t); };
+  var fresh = notes.filter(function (t) { return !had(t); });
+  return (fresh.length ? fresh : notes).map(noteLine);
+}
 function noticeText(ch, roomInfo, heads) {
-  var lines;
+  var lines, only = noteOnlyLines(ch);
+  if (only) return [roomInfo.name, mdLabel(ch.date)].concat(only.length ? only : ['전달사항 삭제']).join('\n');
   if (ch.kind === '취소') {
     lines = [heads.cancel, roomInfo.name, mdLabel(ch.date)];
   } else {
@@ -779,7 +790,7 @@ function planCal(all, cals, today, until, cfg) {
 var LOGIC = {
   ICON: ICON, ROOM_IDS: ROOM_IDS, SMALL_ROOMS: SMALL_ROOMS, pad2: pad2, addDays: addDays, diffDays: diffDays, wdName: wdName, mdLabel: mdLabel,
   mdwLabel: mdwLabel, isYmd: isYmd, makeYmd: makeYmd, isActive: isActive, activeRes: activeRes, findConflicts: findConflicts,
-  computeCell: computeCell, smallTowels: smallTowels, bigTowels: bigTowels, cutoffPassed: cutoffPassed, cancelKeys: cancelKeys, buildBoard: buildBoard, isCleaning: isCleaning, PAY_FROM: PAY_FROM, PRICE: PRICE, priceOf: priceOf, won: won, payOf: payOf, feeItems: feeItems, dateLine: dateLine, blockLines: blockLines, copyText: copyText,
+  computeCell: computeCell, smallTowels: smallTowels, bigTowels: bigTowels, cutoffPassed: cutoffPassed, cancelKeys: cancelKeys, buildBoard: buildBoard, isCleaning: isCleaning, PAY_FROM: PAY_FROM, PRICE: PRICE, priceOf: priceOf, won: won, payOf: payOf, feeItems: feeItems, dateLine: dateLine, blockLines: blockLines, noteLine: noteLine, noteOnlyLines: noteOnlyLines, copyText: copyText,
   cellSig: cellSig, describeCell: describeCell, diffBoard: diffBoard, noticeText: noticeText, splitText: splitText,
   parseMail: parseMail, planMail: planMail, cancelKey: cancelKey, notesFor: notesFor, htmlToText: htmlToText, flatten: flatten,
   GUESS: GUESS, stripGuess: stripGuess, isCalText: isCalText, parseIcs: parseIcs, airbnbCode: airbnbCode, planCal: planCal
@@ -1567,6 +1578,6 @@ try {
 } catch (e) { start('vendor'); }
 })();
 </script>
-<script>(function(){var V='2026-11-30d';setTimeout(function(){fetch(location.pathname+location.search,{cache:'reload'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var V='([^']+)'/);if(m&&m[1]!==V)location.reload()}).catch(function(){})},1500)})();</script>
+<script>(function(){var V='2026-11-30e';setTimeout(function(){fetch(location.pathname+location.search,{cache:'reload'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var V='([^']+)'/);if(m&&m[1]!==V)location.reload()}).catch(function(){})},1500)})();</script>
 </body>
 </html>
