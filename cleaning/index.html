@@ -949,6 +949,15 @@ function hiddenIds() {
       if (c.date === x.date || (prev && c.date === prev && /^당일예약 x/.test(String(c.after)))) out[c.id] = 1;
     });
   });
+  // 예약 하나에 알림 하나(사용자 지시 2026-11-30): 체크인 날 체크아웃이 없으면 앞 '당일예약 x'가 그 예약 준비 청소 — 체크인 날 '청소' 알림은 숨긴다
+  cs.forEach(function (c) {
+    if (c.kind === '취소' || /^당일예약 x/.test(String(c.after))) return;
+    var rs = L.activeRes(S.D.res || [], c.room);
+    if (!rs.some(function (r) { return r.checkin === c.date; }) || rs.some(function (r) { return r.checkout === c.date; })) return;
+    var prev = '';
+    rs.forEach(function (r) { if (r.checkout < c.date && r.checkout > prev) prev = r.checkout; });
+    if (prev && cs.some(function (d) { return d !== c && d.room === c.room && d.date === prev && d.kind !== '취소' && /^당일예약 x/.test(String(d.after)); })) out[c.id] = 1;
+  });
   return out;
 }
 
@@ -1526,6 +1535,6 @@ try {
 } catch (e) { start('vendor'); }
 })();
 </script>
-<script>(function(){var V='2026-11-30b';setTimeout(function(){fetch(location.pathname+location.search,{cache:'reload'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var V='([^']+)'/);if(m&&m[1]!==V)location.reload()}).catch(function(){})},1500)})();</script>
+<script>(function(){var V='2026-11-30c';setTimeout(function(){fetch(location.pathname+location.search,{cache:'reload'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var V='([^']+)'/);if(m&&m[1]!==V)location.reload()}).catch(function(){})},1500)})();</script>
 </body>
 </html>
