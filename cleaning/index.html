@@ -149,6 +149,8 @@ tr.past{opacity:.4}
 .chr .btn.red.on{background:var(--red);color:#fff;font-weight:800}
 .ackn.wait{background:none;color:var(--sub);font-weight:400;border:1.5px solid #5C6573;padding:.3rem .65rem}
 .c2.cx{color:var(--red);font-weight:800}
+.c2 .nl{margin-top:.2rem;line-height:1.5}
+.c2 .nl:first-child{margin-top:0}
 .secth{padding:1rem .875rem .4rem;font-size:.9rem;color:var(--sub)}
 .btn{border:1px solid var(--ln);border-radius:.6rem;padding:.45rem .8rem;background:var(--pp2);white-space:nowrap}
 .btn.fill,.btn.teal{background:var(--tx);color:var(--bg);border-color:var(--tx);font-weight:700}
@@ -1072,6 +1074,36 @@ function viewCal() {
 }
 
 
+// 추가 일정 카드 본문(사용자 지시 2026-11-30): 전달사항만 바뀐 건은 호실·날짜 + 전달사항만(청소·수건 줄 X),
+// 전달사항은 쓴 그대로 한 줄에 하나씩('* ' — 이미 기호로 시작하면 그대로)
+var NOTE_SEP = ' · ' + IC.note + ' ';
+function splitNoteStr(s) { s = String(s || ''); var i = s.indexOf(NOTE_SEP); return i < 0 ? [s, ''] : [s.slice(0, i), s.slice(i + NOTE_SEP.length)]; }
+function noteItems(str, room, date) {
+  var known = (S.D.notes || []).filter(function (x) { return String(x.room) === String(room) && x.date === date; })
+    .map(function (x) { return String(x.text); }).sort(function (a, b) { return b.length - a.length; });
+  var out = [], rest = String(str || '');
+  while (rest) {
+    var hit = '';
+    known.some(function (t) { if (t && (rest === t || rest.indexOf(t + ', ') === 0)) { hit = t; return true; } return false; });
+    if (!hit) { out = out.concat(rest.split(', ')); break; }
+    out.push(hit); rest = rest.slice(hit.length); if (rest.indexOf(', ') === 0) rest = rest.slice(2);
+  }
+  return out.filter(function (t) { return t.trim(); });
+}
+function noteLine(t) { t = String(t).trim(); return /^[*\-·•▪.]/.test(t) ? t : '* ' + t; }
+function chgBody(c) {
+  if (c.kind === '취소') return ico(c.after);
+  var a = splitNoteStr(c.after), b = splitNoteStr(c.before);
+  var after = noteItems(a[1], c.room, c.date), before = noteItems(b[1], c.room, c.date);
+  var lines = after.map(noteLine);
+  if (c.kind === '변경' && a[0] === b[0] && a[1] !== b[1]) {
+    var fresh = after.filter(function (t) { return before.indexOf(t) < 0; });
+    lines = (fresh.length ? fresh : after).map(noteLine);
+    return lines.length ? '<div class="nl">' + lines.map(h).join('<br>') + '</div>' : '전달사항 삭제';
+  }
+  return ico(a[0]) + (lines.length ? '<div class="nl">' + lines.map(h).join('<br>') + '</div>' : '');
+}
+
 function chgHtml(c) {
   var admin = S.role === 'admin', seen = isSeen(c), n = ackN(c);
   
@@ -1079,7 +1111,7 @@ function chgHtml(c) {
   var right = admin ? '<div class="chr"><span class="ackn' + (n ? '' : ' wait') + '">' + (n ? n + '명 확인' : '확인 전') + '</span>'
       + '<button class="btn sm red' + (asked ? ' on' : '') + '" data-act="ask" data-k="chg:' + h(c.id) + '">' + (asked ? '한 번 더 누르면 삭제' : '삭제') + '</button></div>'
     : (seen ? '' : '<button class="btn fill" data-act="ack" data-id="' + h(c.id) + '">확인</button>');
-  return '<div class="chg' + (seen && !admin ? ' acked' : '') + '"><div class="tx"><div class="c1"><span class="rn ' + RC[c.room] + '">' + h(roomName(c.room)) + '</span>' + L.mdwLabel(c.date) + '</div><div class="c2' + (c.kind === '취소' ? ' cx' : '') + '">' + ico(c.after) + '</div></div>'
+  return '<div class="chg' + (seen && !admin ? ' acked' : '') + '"><div class="tx"><div class="c1"><span class="rn ' + RC[c.room] + '">' + h(roomName(c.room)) + '</span>' + L.mdwLabel(c.date) + '</div><div class="c2' + (c.kind === '취소' ? ' cx' : '') + '">' + chgBody(c) + '</div></div>'
     + right + '</div>';
 }
 function viewChg() {
@@ -1535,6 +1567,6 @@ try {
 } catch (e) { start('vendor'); }
 })();
 </script>
-<script>(function(){var V='2026-11-30c';setTimeout(function(){fetch(location.pathname+location.search,{cache:'reload'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var V='([^']+)'/);if(m&&m[1]!==V)location.reload()}).catch(function(){})},1500)})();</script>
+<script>(function(){var V='2026-11-30d';setTimeout(function(){fetch(location.pathname+location.search,{cache:'reload'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var V='([^']+)'/);if(m&&m[1]!==V)location.reload()}).catch(function(){})},1500)})();</script>
 </body>
 </html>
