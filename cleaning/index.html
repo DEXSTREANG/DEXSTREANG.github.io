@@ -947,6 +947,7 @@ function dayCells(date) { return board(date, date)[0].cells; }
 
 var CHG_FROM = '2026-11-30';
 var CHG_DAYS = 30;
+var RULE_FROM = '2026-12-02 22:00';   // 12/03 바꾼 추가 일정 기준(수건만 바뀐 건 숨김·같은 예약 알림 하나)은 1408호 12/25 예약 기록(12/02 22:08)부터
 function alertable(c) { return String(c.ts) >= CHG_FROM && (!!c.urgent || String(c.date) <= L.addDays(liveNow().today, CHG_DAYS)); }
 
 function hiddenIds() {
@@ -962,12 +963,21 @@ function hiddenIds() {
       if (c.date === x.date || (prev && c.date === prev && /^당일예약 x/.test(String(c.after)))) out[c.id] = 1;
     });
   });
-  // 수건·인원만 바뀐 건 추가 일정에 띄우지 않는다(사용자 지시 2026-12-03)
-  cs.forEach(function (c) { if (towelOnly(c)) out[c.id] = 1; });
+  // 지난 기록(RULE_FROM 전)은 예전 기준 그대로 둔다(사용자 지시 2026-12-03 "과거는 잊어")
+  cs.forEach(function (c) {
+    if (String(c.ts) >= RULE_FROM || c.kind === '취소' || /^당일예약 x/.test(String(c.after))) return;
+    var rs = L.activeRes(S.D.res || [], c.room);
+    if (!rs.some(function (r) { return r.checkin === c.date; }) || rs.some(function (r) { return r.checkout === c.date; })) return;
+    var prev = '';
+    rs.forEach(function (r) { if (r.checkout < c.date && r.checkout > prev) prev = r.checkout; });
+    if (prev && cs.some(function (d) { return d !== c && d.room === c.room && d.date === prev && d.kind !== '취소' && /^당일예약 x/.test(String(d.after)); })) out[c.id] = 1;
+  });
+  // 수건·인원만 바뀐 건 추가 일정에 띄우지 않는다(사용자 지시 2026-12-03, RULE_FROM 뒤 기록부터)
+  cs.forEach(function (c) { if (String(c.ts) >= RULE_FROM && towelOnly(c)) out[c.id] = 1; });
   // 예약 하나에 알림 하나(사용자 지시 2026-11-30, 2026-12-03 정정: 같은 예약 알림이 두 개 뜨지 않게) —
   // 새 예약의 체크인 날 청소 알림이 있으면, 같은 계산 때 함께 생긴 그 예약 체크아웃 날 '당일예약 x' 알림은 숨긴다
   cs.forEach(function (c) {
-    if (c.kind !== '추가' || !/^당일예약 x/.test(String(c.after))) return;
+    if (String(c.ts) < RULE_FROM || c.kind !== '추가' || !/^당일예약 x/.test(String(c.after))) return;
     var rs = L.activeRes(S.D.res || [], c.room);
     rs.forEach(function (r) {
       if (r.checkout !== c.date) return;
