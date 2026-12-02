@@ -962,17 +962,23 @@ function hiddenIds() {
       if (c.date === x.date || (prev && c.date === prev && /^당일예약 x/.test(String(c.after)))) out[c.id] = 1;
     });
   });
-  // 예약 하나에 알림 하나(사용자 지시 2026-11-30): 체크인 날 체크아웃이 없으면 앞 '당일예약 x'가 그 예약 준비 청소 — 체크인 날 '청소' 알림은 숨긴다
+  // 수건·인원만 바뀐 건 추가 일정에 띄우지 않는다(사용자 지시 2026-12-03)
+  cs.forEach(function (c) { if (towelOnly(c)) out[c.id] = 1; });
+  // 예약 하나에 알림 하나(사용자 지시 2026-11-30, 2026-12-03 정정: 같은 예약 알림이 두 개 뜨지 않게) —
+  // 새 예약의 체크인 날 청소 알림이 있으면, 같은 계산 때 함께 생긴 그 예약 체크아웃 날 '당일예약 x' 알림은 숨긴다
   cs.forEach(function (c) {
-    if (c.kind === '취소' || /^당일예약 x/.test(String(c.after))) return;
+    if (c.kind !== '추가' || !/^당일예약 x/.test(String(c.after))) return;
     var rs = L.activeRes(S.D.res || [], c.room);
-    if (!rs.some(function (r) { return r.checkin === c.date; }) || rs.some(function (r) { return r.checkout === c.date; })) return;
-    var prev = '';
-    rs.forEach(function (r) { if (r.checkout < c.date && r.checkout > prev) prev = r.checkout; });
-    if (prev && cs.some(function (d) { return d !== c && d.room === c.room && d.date === prev && d.kind !== '취소' && /^당일예약 x/.test(String(d.after)); })) out[c.id] = 1;
+    rs.forEach(function (r) {
+      if (r.checkout !== c.date) return;
+      if (cs.some(function (d) { return d !== c && d.room === c.room && d.date === r.checkin && String(d.ts) === String(c.ts) && d.kind !== '취소' && !towelOnly(d) && !/^당일예약 x/.test(String(d.after)); })) out[c.id] = 1;
+    });
   });
   return out;
 }
+function towelStrip(t) { return String(t || '').replace(/작은수건 [-\d]+/g, '작은수건').replace(/큰 수건 [-\d]+/g, '큰 수건'); }
+function towelOnly(c) { return c.kind === '변경' && towelStrip(c.before) === towelStrip(c.after); }
+function chgHead(t) { t = String(t || ''); if (/^당일예약 x/.test(t)) return '당일예약 x'; var m = t.match(/🌙\s*(\d+)\s*박/); return m ? '청소 ' + m[1] + '박' : t.split(' · ')[0]; }
 
 function ackN(c) { return typeof c.n === 'number' ? c.n : (c.ack ? 1 : 0); }
 function isSeen(c) { return S.role === 'admin' ? ackN(c) > 0 : !!c.ack; }
@@ -1106,13 +1112,14 @@ function chgBody(c) {
   if (c.kind === '취소') return ico(c.after);
   var a = splitNoteStr(c.after), b = splitNoteStr(c.before);
   var after = noteItems(a[1], c.room, c.date), before = noteItems(b[1], c.room, c.date);
-  var lines = after.map(noteLine);
-  if (c.kind === '변경' && a[0] === b[0] && a[1] !== b[1]) {
-    var fresh = after.filter(function (t) { return before.indexOf(t) < 0; });
-    lines = (fresh.length ? fresh : after).map(noteLine);
+  var fresh = after.filter(function (t) { return before.indexOf(t) < 0; });
+  if (c.kind === '변경' && chgHead(a[0]) === chgHead(b[0]) && a[1] !== b[1]) {
+    var lines = (fresh.length ? fresh : after).map(noteLine);
     return lines.length ? '<div class="nl">' + lines.map(h).join('<br>') + '</div>' : '전달사항 삭제';
   }
-  return ico(a[0]) + (lines.length ? '<div class="nl">' + lines.map(h).join('<br>') + '</div>' : '');
+  // 추가 일정은 호실·날짜·청소 종류(청소 N박 / 당일예약 x)만 — 수건·인원은 쓰지 않는다(사용자 지시 2026-12-03)
+  var ls = (c.kind === '변경' ? fresh : after).map(noteLine);
+  return h(chgHead(a[0])) + (ls.length ? '<div class="nl">' + ls.map(h).join('<br>') + '</div>' : '');
 }
 
 function chgHtml(c) {
@@ -1578,6 +1585,6 @@ try {
 } catch (e) { start('vendor'); }
 })();
 </script>
-<script>(function(){var V='2026-11-30e';setTimeout(function(){fetch(location.pathname+location.search,{cache:'reload'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var V='([^']+)'/);if(m&&m[1]!==V)location.reload()}).catch(function(){})},1500)})();</script>
+<script>(function(){var V='2026-12-03a';setTimeout(function(){fetch(location.pathname+location.search,{cache:'reload'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var V='([^']+)'/);if(m&&m[1]!==V)location.reload()}).catch(function(){})},1500)})();</script>
 </body>
 </html>
