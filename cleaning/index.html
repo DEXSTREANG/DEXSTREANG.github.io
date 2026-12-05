@@ -950,10 +950,30 @@ var CHG_DAYS = 30;
 var RULE_FROM = '2026-12-02 22:00';   // 12/03 바꾼 추가 일정 기준(수건만 바뀐 건 숨김·같은 예약 알림 하나)은 1408호 12/25 예약 기록(12/02 22:08)부터
 function alertable(c) { return String(c.ts) >= CHG_FROM && (!!c.urgent || String(c.date) <= L.addDays(liveNow().today, CHG_DAYS)); }
 
+// 3시 공백(사용자 지시 2026-12-05): 입실 전날 오후 3시가 지나 청소가 취소되는 칸은 서버가 다음 계산(10분마다)에서 '취소' 기록을 쓰기 전에도
+// 화면에서 바로 '청소 취소'로 보이고 추가 일정의 당일예약 x·그날 청소 줄도 바로 내려간다. '청소 일정 취소' 줄·텔레그램·보낼 글은 서버 계산 때 그대로 생김
+var PCX = { at: 0, res: null, v: null };
+function pendingCx() {
+  var t = Date.now(); if (PCX.v && PCX.res === S.D.res && t - PCX.at < 5000) return PCX.v;
+  var k = liveNow(), out = {}, all = S.D.res || [];
+  L.ROOM_IDS.forEach(function (room) {
+    var rs = L.activeRes(all, room);
+    rs.forEach(function (r) {
+      var d = r.checkin, key = d + '|' + room;
+      if (!L.isYmd(d) || d < k.today || S.cx[key]) return;
+      var co = rs.some(function (x) { return x.checkout === d; }), stay = rs.some(function (x) { return x.checkin < d && d < x.checkout; });
+      if (!co && !stay && L.cutoffPassed(d, k)) out[key] = 1;
+    });
+  });
+  PCX = { at: t, res: S.D.res, v: out };
+  return out;
+}
+function isCx(date, room) { return !!(S.cx[date + '|' + room] || pendingCx()[date + '|' + room]); }
 function hiddenIds() {
   var out = {}, cs = S.D.changes || [];
-  cs.forEach(function (x) {
-    if (x.kind !== '취소') return;
+  var cxs = cs.filter(function (x) { return x.kind === '취소'; });
+  Object.keys(pendingCx()).forEach(function (key) { var p = key.split('|'); cxs.push({ kind: '취소', date: p[0], room: p[1], ts: '9999', pending: true }); });
+  cxs.forEach(function (x) {
     var rs = L.activeRes(S.D.res || [], x.room);
     if (!rs.some(function (r) { return r.checkin === x.date; })) return;
     var prev = '';
@@ -1019,7 +1039,7 @@ function ico(t) { return h(t).split('작은수건 ').join(TW_S + ' ').split('큰
 var STATE = { clean: '청소', nosame: '당일예약 x', stay: '숙박 중', empty: '빈 방' };
 function num(i, v, unit, cls) { return '<span class="tw' + (cls || '') + '"><i>' + i + '</i><b>' + (v == null ? '-' : v) + '</b>' + (unit || '') + '</span>'; }
 function cardHtml(date, room, c) {
-  var info = S.D.rooms[room], n = S.now, admin = S.role === 'admin', on = L.isCleaning(c.k), cx = !on && S.cx[date + '|' + room];
+  var info = S.D.rooms[room], n = S.now, admin = S.role === 'admin', on = L.isCleaning(c.k), cx = !on && isCx(date, room);
   var out = '<div class="card ' + RC[room] + (on ? '' : ' off') + '"><div class="ch"><span class="rn ' + RC[room] + '">' + h(info.name) + '</span><span class="st' + (cx ? ' cx' : '') + '">' + (cx ? '청소 취소' : (STATE[c.k] || '')) + '</span>' + (on ? '<span class="pw">' + IC.key + ' ' + h(info.pw || '') + '</span>' : '') + '</div>';
   
   if (c.k === 'clean') out += '<div class="nums">' + num(IC.night, c.n, '박') + num(TW_S, c.small, '', ' st') + num(TW_B, c.big) + num(IC.guest, c.g, '', ' g') + '</div>';
@@ -1055,7 +1075,7 @@ function viewDay() {
   L.ROOM_IDS.forEach(function (room) {
     var c = cells[room];
     if (L.isCleaning(c.k)) cards.push(cardHtml(date, room, c));
-    else if (S.cx[date + '|' + room]) cx.push('<span class="rnm ' + RC[room] + '">' + h(roomName(room)) + '</span>');
+    else if (isCx(date, room)) cx.push('<span class="rnm ' + RC[room] + '">' + h(roomName(room)) + '</span>');
   });
   var out = '<div class="dayhead"><button class="step" data-act="day" data-n="-1" aria-label="전날">‹</button>'
     + '<div class="date">' + L.mdLabel(date) + ' <span>(' + L.wdName(date) + ')</span></div>'
@@ -1095,7 +1115,7 @@ function viewCal() {
     var w = d.wd;
     out += '<tr class="' + (d.date === t ? 'today' : (d.date < t ? 'past' : '')) + '"' + (d.date === t ? ' id="todayrow"' : '') + '><td class="dt ' + (w === '토' ? 'sat' : w === '일' ? 'sun' : '') + '"><b>' + (+d.date.substr(8, 2)) + '</b><span>' + w + '</span></td>';
     L.ROOM_IDS.forEach(function (room) {
-      var c = d.cells[room], on = L.isCleaning(c.k), cx = !on && S.cx[d.date + '|' + room];
+      var c = d.cells[room], on = L.isCleaning(c.k), cx = !on && isCx(d.date, room);
       var mk = on ? ((S.D.done[d.date + '|' + room] ? '✅' : '') + (c.notes && c.notes.length ? IC.note : '')) : '';
       out += '<td class="' + RC[room] + ' k-' + c.k + (cx ? ' cx' : '') + '"><button class="cell" data-act="cell" data-d="' + d.date + '" data-r="' + room + '">' + (c.k === 'clean' ? calClean(c) : c.k === 'nosame' ? '당일예약x' : cx ? '청소 취소' : '') + (mk ? '<span class="mk">' + mk + '</span>' : '') + '</button></td>';
     });
@@ -1153,6 +1173,9 @@ function viewChg() {
   var out = '<div class="chead"><span>' + (open.length ? '새 추가 일정 ' + open.length + '건' : '새 추가 일정이 없어요') + '</span>' + (open.length > 1 && !admin ? '<button class="btn sm" data-act="ack-all">모두 확인</button>' : '') + '</div>';
   out += open.map(chgHtml).join('');
   if (S.role !== 'admin' && open.length) out += '<div class="guide">내용을 확인하셨으면 \'확인\'을 눌러 주세요.</div>';
+  // 관리자만(사용자 지시 2026-12-05): 48시간이 지나 업체 화면에서 내려갔는데 아무도 확인 안 한 건
+  if (admin) { var dropped = all.filter(function (c) { return !isSeen(c) && chgLive(c) && !chgFresh(c); }).sort(function (a, b) { return a.date < b.date ? -1 : 1; });
+    if (dropped.length) out += '<div class="secth">업체 미확인 · 48시간 지나 내려감 ' + dropped.length + '건</div>' + dropped.map(chgHtml).join(''); }
   if (seen.length) out += '<div class="secth">확인한 것</div>' + seen.map(chgHtml).join('');
   return out;
 }
@@ -1599,6 +1622,6 @@ try {
 } catch (e) { start('vendor'); }
 })();
 </script>
-<script>(function(){var V='2026-12-05a';setTimeout(function(){fetch(location.pathname+location.search,{cache:'reload'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var V='([^']+)'/);if(m&&m[1]!==V)location.reload()}).catch(function(){})},1500)})();</script>
+<script>(function(){var V='2026-12-05b';setTimeout(function(){fetch(location.pathname+location.search,{cache:'reload'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var V='([^']+)'/);if(m&&m[1]!==V)location.reload()}).catch(function(){})},1500)})();</script>
 </body>
 </html>
