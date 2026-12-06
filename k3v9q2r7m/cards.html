@@ -1,0 +1,42 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>1화 카드</title>
+<style>body{font:20px sans-serif;margin:16px;background:#111;color:#eee}button{display:block;width:100%;font-size:26px;padding:28px 0;margin:18px 0;border:0;border-radius:14px;background:#ffd400;color:#000}#s{font-size:22px;white-space:pre-wrap}</style>
+<button id="b1">① 카드 20장 저장</button>
+<button id="b2">② 캡션 복사</button>
+<button id="b3">③ 음악 검색어 복사</button>
+<div id="s">대기</div>
+<script>
+const CAP = `너도 '타인은 지옥이다' 싶었던 순간 있어? 댓글로 알려 줘.
+
+사람 복 하나는 타고났다고 믿었던 남자가 왜 커튼까지 치고 숨게 됐는지 — 1화. 100% 실화고, 매 화 철학자가 끼어들어 한마디 합니다.
+
+▶ 영상 전체는 유튜브 '오늘은 오늘에 가치만 쫓는다' youtube.com/@오늘은_오늘에_가치만
+
+#타인은지옥이라던남자의생존기 #사르트르 #타인은지옥이다 #인간관계 #회피형 #실화툰 #철학 #심리 #인스타툰 #릴스`;
+const MUSIC = 'Merry-Go-Round of Life Vitamin String Quartet';
+const s = document.getElementById('s');
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+document.getElementById('b1').onclick = async () => {
+  const blobs = [];
+  for (let i = 20; i >= 1; i--) {
+    const n = 'card_' + String(i).padStart(2, '0') + '.jpg';
+    const r = await fetch(n, {cache: 'no-store'});
+    blobs.push([n, await r.blob()]);
+  }
+  for (const [n, b] of blobs) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(b); a.download = '1화카드_' + n; document.body.appendChild(a); a.click(); a.remove();
+    s.textContent = '저장 중 ' + n;
+    await sleep(1600);
+  }
+  s.textContent = '저장 요청 끝 (20장)';
+};
+async function cp(t, label) {
+  try { await navigator.clipboard.writeText(t); s.textContent = label + ' 복사됨'; }
+  catch (e) {
+    const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select();
+    const ok = document.execCommand('copy'); ta.remove(); s.textContent = label + (ok ? ' 복사됨(대체)' : ' 복사 실패');
+  }
+}
+document.getElementById('b2').onclick = () => cp(CAP, '캡션');
+document.getElementById('b3').onclick = () => cp(MUSIC, '음악 검색어');
+</script>
