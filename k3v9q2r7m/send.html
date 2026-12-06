@@ -1,0 +1,17 @@
+<!doctype html><meta charset="utf-8"><title>send</title><body style="font:20px sans-serif">불러오는 중…<script>
+(async () => {
+  const files = [];
+  for (let i = 1; i <= 20; i++) {
+    const n = 'card_' + String(i).padStart(2, '0') + '.jpg';
+    const r = await fetch(n + '?t=' + Date.now(), {cache: 'no-store'});
+    files.push({name: n, buf: await r.arrayBuffer(), status: r.status});
+  }
+  document.body.textContent = '불러옴 ' + files.length;
+  if (window.opener) {
+    window.opener.postMessage({type: 'cards', files}, 'https://www.instagram.com', files.map(f => f.buf));
+    document.body.textContent = '보냄 ' + files.length;
+  } else {
+    document.body.textContent = 'opener 없음';
+  }
+})();
+</script>
