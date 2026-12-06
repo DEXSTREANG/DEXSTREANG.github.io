@@ -17,7 +17,8 @@ const s = document.getElementById('s');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 document.getElementById('b1').onclick = async () => {
   const blobs = [];
-  for (let i = 20; i >= 1; i--) {
+  const from = +(new URLSearchParams(location.search).get('from') || 20);
+  for (let i = from; i >= 1; i--) {
     const n = 'card_' + String(i).padStart(2, '0') + '.jpg';
     const r = await fetch(n, {cache: 'no-store'});
     blobs.push([n, await r.blob()]);
