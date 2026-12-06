@@ -226,6 +226,7 @@ var R_ = [604, 704, 706].map(function (x) { return String(x * 2); });
 
 
 var ROOM_IDS = [R_[0], R_[1], R_[2], '와우산로'];
+var COPY_ORDER = ['와우산로', R_[0], R_[1], R_[2]];
 var SMALL_ROOMS = [R_[0], R_[1], R_[2]];
 
 
@@ -365,27 +366,30 @@ function feeItems(all, notes, fromDate, toDate, now, pay) {
 
 
 function dateLine(date, cell) {
-  return cell.k === 'nosame' ? mdLabel(date) + ' - 당일예약 x' : mdLabel(date) + '(' + cell.n + '박)';
+  return cell.k === 'nosame' ? mdLabel(date) + ' - 당일예약 x' : mdLabel(date) + ' (' + cell.n + '박)';
 }
 function blockLines(room, date, cell, roomInfo) {
   var lines = ['🔑 ' + roomInfo.name + ' 🔑  PW : ' + (roomInfo.pw || ''), ''];
   lines.push(dateLine(date, cell));
   if (cell.k === 'nosame') {
     lines.push('[작은수건]' + (cell.small != null ? ' ' + cell.small : ''));
-    lines.push('[큰 수건]' + (cell.big != null ? ' ' + cell.big : ''));
+    // 다음 손님이 1박이면 와우산로 빼고 큰 수건 줄 없음(사장님 양식, 2026-11-25·12-06)
+    if (!(cell.next && cell.next.n === 1 && room !== '와우산로')) lines.push('[큰 수건]' + (cell.big != null ? ' ' + cell.big : ''));
   } else {
     lines.push('게스트 ' + cell.g + '명');
     lines.push('[작은수건] ' + cell.small);
-    lines.push('[큰 수건] ' + cell.big);
+    if (!(cell.n === 1 && room !== '와우산로')) lines.push('[큰 수건] ' + cell.big);
   }
   (cell.notes || []).forEach(function (t) { lines.push(noteLine(t)); });
   return lines;
 }
+
 function noteLine(t) { t = String(t).trim(); return /^[*\-·•▪.]/.test(t) ? t : '* ' + t; }
 function copyText(date, cells, roomInfos) {
   var head = '[' + mdLabel(date) + ' 청소일정]';
   var blocks = [];
-  ROOM_IDS.forEach(function (room) {
+  // 복사 글 객실 순서는 COPY_ORDER (사장님 양식, 2026-12-06)
+  COPY_ORDER.forEach(function (room) {
     var c = cells[room];
     if (!c || !isCleaning(c.k)) return;
     blocks.push(blockLines(room, date, c, roomInfos[room]).join('\n'));
@@ -431,6 +435,7 @@ function diffBoard(days, snapshot, today) {
   });
   return { changes: changes, snapshot: next };
 }
+
 
 
 function noteOnlyLines(ch) {
@@ -947,7 +952,7 @@ function dayCells(date) { return board(date, date)[0].cells; }
 
 var CHG_FROM = '2026-11-30';
 var CHG_DAYS = 30;
-var RULE_FROM = '2026-12-02 22:00';   // 12/03 바꾼 추가 일정 기준(수건만 바뀐 건 숨김·같은 예약 알림 하나)은 1408호 12/25 예약 기록(12/02 22:08)부터
+var RULE_FROM = '2026-12-02 22:00';   // 12/03 바꾼 추가 일정 기준(수건만 바뀐 건 숨김·같은 예약 알림 하나)은 소형 한 곳의 12/25 예약 기록(12/02 22:08)부터
 function alertable(c) { return String(c.ts) >= CHG_FROM && (!!c.urgent || String(c.date) <= L.addDays(liveNow().today, CHG_DAYS)); }
 
 // 3시 공백(사용자 지시 2026-12-05): 입실 전날 오후 3시가 지나 청소가 취소되는 칸은 서버가 다음 계산(10분마다)에서 '취소' 기록을 쓰기 전에도
@@ -1622,6 +1627,6 @@ try {
 } catch (e) { start('vendor'); }
 })();
 </script>
-<script>(function(){var V='2026-12-05b';setTimeout(function(){fetch(location.pathname+location.search,{cache:'reload'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var V='([^']+)'/);if(m&&m[1]!==V)location.reload()}).catch(function(){})},1500)})();</script>
+<script>(function(){var V='2026-12-06a';setTimeout(function(){fetch(location.pathname+location.search,{cache:'reload'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var V='([^']+)'/);if(m&&m[1]!==V)location.reload()}).catch(function(){})},1500)})();</script>
 </body>
 </html>
