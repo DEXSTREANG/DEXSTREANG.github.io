@@ -15,21 +15,25 @@ const CAP = `너도 '타인은 지옥이다' 싶었던 순간 있어? 댓글로 
 const MUSIC = 'Merry-Go-Round of Life Vitamin String Quartet';
 const s = document.getElementById('s');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-document.getElementById('b1').onclick = async () => {
-  const blobs = [];
-  const from = +(new URLSearchParams(location.search).get('from') || 20);
-  for (let i = from; i >= 1; i--) {
+let next = +(new URLSearchParams(location.search).get('from') || 20);
+const blobs = {};
+(async () => {
+  for (let i = next; i >= 1; i--) {
     const n = 'card_' + String(i).padStart(2, '0') + '.jpg';
     const r = await fetch(n, {cache: 'no-store'});
-    blobs.push([n, await r.blob()]);
+    blobs[i] = await r.blob();
   }
-  for (const [n, b] of blobs) {
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(b); a.download = '1화카드_' + n; document.body.appendChild(a); a.click(); a.remove();
-    s.textContent = '저장 중 ' + n;
-    await sleep(1600);
-  }
-  s.textContent = '저장 요청 끝 (20장)';
+  s.textContent = '준비됨 — 다음: card_' + String(next).padStart(2, '0');
+})();
+document.getElementById('b1').onclick = () => {
+  if (next < 1) { s.textContent = '모두 저장함'; return; }
+  const b = blobs[next];
+  if (!b) { s.textContent = '아직 불러오는 중'; return; }
+  const n = 'card_' + String(next).padStart(2, '0') + '.jpg';
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(b); a.download = '1화카드_' + n; document.body.appendChild(a); a.click(); a.remove();
+  next--;
+  s.textContent = '저장 ' + n + (next >= 1 ? ' / 다음: card_' + String(next).padStart(2, '0') : ' / 끝');
 };
 async function cp(t, label) {
   try { await navigator.clipboard.writeText(t); s.textContent = label + ' 복사됨'; }
