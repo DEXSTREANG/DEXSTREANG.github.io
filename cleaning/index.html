@@ -952,7 +952,7 @@ function dayCells(date) { return board(date, date)[0].cells; }
 
 var CHG_FROM = '2026-11-30';
 var CHG_DAYS = 30;
-var RULE_FROM = '2026-12-02 22:00';   // 12/03 바꾼 추가 일정 기준(수건만 바뀐 건 숨김·같은 예약 알림 하나)은 소형 한 곳의 12/25 예약 기록(12/02 22:08)부터
+var RULE_FROM = '2026-12-02 22:00';   // 12/03 바꾼 추가 일정 기준(수건만 바뀐 건 숨김)은 소형 한 곳의 12/25 예약 기록(12/02 22:08)부터
 function alertable(c) { return String(c.ts) >= CHG_FROM && (!!c.urgent || String(c.date) <= L.addDays(liveNow().today, CHG_DAYS)); }
 
 // 3시 공백(사용자 지시 2026-12-05): 입실 전날 오후 3시가 지나 청소가 취소되는 칸은 서버가 다음 계산(10분마다)에서 '취소' 기록을 쓰기 전에도
@@ -999,16 +999,8 @@ function hiddenIds() {
   });
   // 수건·인원만 바뀐 건 추가 일정에 띄우지 않는다(사용자 지시 2026-12-03, RULE_FROM 뒤 기록부터)
   cs.forEach(function (c) { if (String(c.ts) >= RULE_FROM && towelOnly(c)) out[c.id] = 1; });
-  // 예약 하나에 알림 하나(사용자 지시 2026-11-30, 2026-12-03 정정: 같은 예약 알림이 두 개 뜨지 않게) —
-  // 새 예약의 체크인 날 청소 알림이 있으면, 같은 계산 때 함께 생긴 그 예약 체크아웃 날 '당일예약 x' 알림은 숨긴다
-  cs.forEach(function (c) {
-    if (String(c.ts) < RULE_FROM || c.kind !== '추가' || !/^당일예약 x/.test(String(c.after))) return;
-    var rs = L.activeRes(S.D.res || [], c.room);
-    rs.forEach(function (r) {
-      if (r.checkout !== c.date) return;
-      if (cs.some(function (d) { return d !== c && d.room === c.room && d.date === r.checkin && String(d.ts) === String(c.ts) && d.kind !== '취소' && !towelOnly(d) && !/^당일예약 x/.test(String(d.after)); })) out[c.id] = 1;
-    });
-  });
+  // 새 예약의 체크인 날 청소와 체크아웃 날 청소(당일예약 x)는 추가 일정에 둘 다 띄운다(사장님 지시 2026-12-09 19:06 "둘 다 띄워야 된다고")
+  // — 12/03에 넣었던 '체크아웃 날 당일예약 x 숨김'은 없앰
   return out;
 }
 function towelStrip(t) { return String(t || '').replace(/작은수건 [-\d]+/g, '작은수건').replace(/큰 수건 [-\d]+/g, '큰 수건'); }
@@ -1627,6 +1619,6 @@ try {
 } catch (e) { start('vendor'); }
 })();
 </script>
-<script>(function(){var V='2026-12-06a';setTimeout(function(){fetch(location.pathname+location.search,{cache:'reload'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var V='([^']+)'/);if(m&&m[1]!==V)location.reload()}).catch(function(){})},1500)})();</script>
+<script>(function(){var V='2026-12-09a';setTimeout(function(){fetch(location.pathname+location.search,{cache:'reload'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var V='([^']+)'/);if(m&&m[1]!==V)location.reload()}).catch(function(){})},1500)})();</script>
 </body>
 </html>
