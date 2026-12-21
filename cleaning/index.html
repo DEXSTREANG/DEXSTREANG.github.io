@@ -951,9 +951,11 @@ function dayCells(date) { return board(date, date)[0].cells; }
 
 
 var CHG_FROM = '2026-11-30';
-var CHG_DAYS = 30;
+var CHG_DAYS = 44;   // 추가 일정은 오늘부터 44일 뒤 청소까지만 띄움(사장님 지시 2026-12-21)
+var CHG_DAYS_FROM = '2026-12-21 15:00', CHG_DAYS_OLD = 30;   // 이 시각 전에 생겼고 그때 이미 44일 안이던 기록만 예전 기준(30일 전에 뜸) 그대로 — 한꺼번에 쏟아지거나, 뜬 적 없이 48시간이 지난 것으로 빠지지 않게
+function chgDays(c) { return String(c.ts) >= CHG_DAYS_FROM || String(c.date) > L.addDays(CHG_DAYS_FROM.substr(0, 10), CHG_DAYS) ? CHG_DAYS : CHG_DAYS_OLD; }
 var RULE_FROM = '2026-12-02 22:00';   // 12/03 바꾼 추가 일정 기준(수건만 바뀐 건 숨김)은 소형 한 곳의 12/25 예약 기록(12/02 22:08)부터
-function alertable(c) { return String(c.ts) >= CHG_FROM && (!!c.urgent || String(c.date) <= L.addDays(liveNow().today, CHG_DAYS)); }
+function alertable(c) { return String(c.ts) >= CHG_FROM && (!!c.urgent || String(c.date) <= L.addDays(liveNow().today, chgDays(c))); }
 
 // 3시 공백(사용자 지시 2026-12-05): 입실 전날 오후 3시가 지나 청소가 취소되는 칸은 서버가 다음 계산(10분마다)에서 '취소' 기록을 쓰기 전에도
 // 화면에서 바로 '청소 취소'로 보이고 추가 일정의 당일예약 x·그날 청소 줄도 바로 내려간다. '청소 일정 취소' 줄·텔레그램·보낼 글은 서버 계산 때 그대로 생김
@@ -978,11 +980,12 @@ function isCx(date, room) { return !!(S.cx[date + '|' + room] || pendingCx()[dat
 //  ① 청소 종류(당일예약 x · 청소 N박 · 취소)가 그 뒤에 또 바뀌었으면 옛 줄은 뺀다
 //  ② 지금 캘린더와 다른 줄도 뺀다 — 새 줄을 관리 화면에서 지워도 옛 줄이 되살아나지 않게
 //  ③ 전달사항만 바뀐 줄은 그날 청소가 남아 있는 동안 그대로 둔다. 빠지는 줄에만 떠 있던 전달사항은 남는 줄이 이어받는다(carriedNotes)
-//  ④ 30일 밖에 있을 때 이미 취소돼 추가 일정에 뜬 적이 없는 청소는, 30일 안에 들어와도 취소 줄을 띄우지 않는다
+//  ④ 추가 일정에 뜬 적이 없는 채로(44일 밖일 때) 취소된 청소는, 44일 안에 들어와도 취소 줄을 띄우지 않는다
 function noteChg(c) { var a = splitNoteStr(c.after), b = splitNoteStr(c.before); return c.kind === '변경' && chgHead(a[0]) === chgHead(b[0]) && a[1] !== b[1]; }
 function headChg(c) { return c.kind !== '변경' || chgHead(c.before) !== chgHead(c.after); }
 function headNow(date, room) { var c = L.computeCell(date, L.activeRes(S.D.res || [], room), liveNow()); return c.k === 'clean' ? '청소 ' + c.n + '박' : c.k === 'nosame' ? '당일예약 x' : ''; }
 function chgOrder(cs) { var o = {}; cs.map(function (c, i) { return [String(c.ts), i, c.id]; }).sort(function (a, b) { return a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : a[1] - b[1]; }).forEach(function (x, i) { o[x[2]] = i; }); return o; }
+function neverShown(c, cs, ord) { var b = cs.filter(function (r) { return r.room === c.room && r.date === c.date && ord[r.id] < ord[c.id] && !towelOnly(r); }); return !!b.length && b.every(function (r) { return firstShownMin(r) > tsMin(c.ts); }); }
 function hiddenIds() {
   var out = {}, cs = S.D.changes || [], ord = chgOrder(cs), last = {}, cut = {}, now = {};
   cs.forEach(function (c) {
@@ -997,7 +1000,7 @@ function hiddenIds() {
     if (noteChg(c)) { if (!now[key] || cut[key] > ord[c.id]) out[c.id] = 1; return; }
     if (last[key] && ord[last[key].id] > ord[c.id]) { out[c.id] = 1; return; }
     if ((c.kind === '취소' ? '' : chgHead(c.after)) !== now[key]) { out[c.id] = 1; return; }
-    if (c.kind === '취소' && firstShownMin(c) > tsMin(c.ts)) out[c.id] = 1;
+    if (c.kind === '취소' && (firstShownMin(c) > tsMin(c.ts) || neverShown(c, cs, ord))) out[c.id] = 1;
   });
   // 3시에 다음 체크인 날 청소가 취소되면 그 앞 당일예약 x 줄도 같이 내린다(사용자 지시 2026-11-26) — 지금도 취소인 칸만
   var cxs = Object.keys(last).filter(function (key) { return last[key].kind === '취소' && !now[key]; }).map(function (key) { return last[key]; });
@@ -1037,9 +1040,9 @@ function liveNow() {
   return { today: d ? L.addDays(n.today, d) : n.today, nowMin: m % 1440 };
 }
 function chgLive(c) { var k = liveNow(); return c.date > k.today || (c.date === k.today && k.nowMin < CHG_DROP_MIN); }
-var CHG_TTL_MIN = 48 * 60;   // 확인 안 누른 알림은 처음 뜬 뒤 48시간까지만 남김(사용자 지시 2026-12-05) — 처음 뜬 때 = 기록 시각, 30일 밖 날짜였으면 30일 안에 들어온 날 0시
+var CHG_TTL_MIN = 48 * 60;   // 확인 안 누른 알림은 처음 뜬 뒤 48시간까지만 남김(사용자 지시 2026-12-05) — 처음 뜬 때 = 기록 시각, 44일 밖 날짜였으면 44일 안에 들어온 날 0시
 function tsMin(ts) { var m = /^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2}))?/.exec(String(ts || '')); if (!m) return null; return Date.UTC(+m[1], +m[2] - 1, +m[3]) / 60000 + (m[4] ? (+m[4]) * 60 + (+m[5]) : 0); }
-function firstShownMin(c) { var t = tsMin(c.ts); if (t === null) return null; if (c.urgent) return t; var w = tsMin(L.addDays(String(c.date), -CHG_DAYS)); return (w !== null && w > t) ? w : t; }
+function firstShownMin(c) { var t = tsMin(c.ts); if (t === null) return null; if (c.urgent) return t; var w = tsMin(L.addDays(String(c.date), -chgDays(c))); return (w !== null && w > t) ? w : t; }
 function chgFresh(c) { var f = firstShownMin(c); if (f === null) return true; var k = liveNow(); return (tsMin(k.today) + k.nowMin) < f + CHG_TTL_MIN; }
 function unacked() { var hid = hiddenIds(); return S.D.changes.filter(function (c) { return !isSeen(c) && chgLive(c) && chgFresh(c) && alertable(c) && !hid[c.id]; }); }
 function stayOf(room, date) {
@@ -1164,7 +1167,7 @@ function noteLine(t) { t = String(t).trim(); return /^[*\-·•▪.]/.test(t) ? 
 function carriedNotes(c) {
   var cs = S.D.changes || [], ord = chgOrder(cs), out = [];
   cs.forEach(function (r) {
-    if (r.room !== c.room || r.date !== c.date || ord[r.id] >= ord[c.id] || r.kind === '취소' || noteChg(r) || isSeen(r) || !alertable(r)) return;
+    if (r.room !== c.room || r.date !== c.date || ord[r.id] >= ord[c.id] || r.kind === '취소' || noteChg(r) || isSeen(r) || String(r.ts) < CHG_FROM) return;
     if (tsMin(c.ts) >= firstShownMin(r) + CHG_TTL_MIN) return;
     var a = noteItems(splitNoteStr(r.after)[1], r.room, r.date), b = r.kind === '변경' ? noteItems(splitNoteStr(r.before)[1], r.room, r.date) : [];
     a.forEach(function (t) { if (b.indexOf(t) < 0) out.push(t); });
@@ -1652,6 +1655,6 @@ try {
 } catch (e) { start('vendor'); }
 })();
 </script>
-<script>(function(){var V='2026-12-21a';setTimeout(function(){fetch(location.pathname+location.search,{cache:'reload'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var V='([^']+)'/);if(m&&m[1]!==V)location.reload()}).catch(function(){})},1500)})();</script>
+<script>(function(){var V='2026-12-21b';setTimeout(function(){fetch(location.pathname+location.search,{cache:'reload'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var V='([^']+)'/);if(m&&m[1]!==V)location.reload()}).catch(function(){})},1500)})();</script>
 </body>
 </html>
