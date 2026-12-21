@@ -974,19 +974,40 @@ function pendingCx() {
   return out;
 }
 function isCx(date, room) { return !!(S.cx[date + '|' + room] || pendingCx()[date + '|' + room]); }
+// 같은 방·같은 날짜는 지금 상태 한 줄만(사장님 지시 2026-12-21 "동일날인데 당일예약 x는 지워야지"):
+//  ① 청소 종류(당일예약 x · 청소 N박 · 취소)가 그 뒤에 또 바뀌었으면 옛 줄은 뺀다
+//  ② 지금 캘린더와 다른 줄도 뺀다 — 새 줄을 관리 화면에서 지워도 옛 줄이 되살아나지 않게
+//  ③ 전달사항만 바뀐 줄은 그날 청소가 남아 있는 동안 그대로 둔다. 빠지는 줄에만 떠 있던 전달사항은 남는 줄이 이어받는다(carriedNotes)
+//  ④ 30일 밖에 있을 때 이미 취소돼 추가 일정에 뜬 적이 없는 청소는, 30일 안에 들어와도 취소 줄을 띄우지 않는다
+function noteChg(c) { var a = splitNoteStr(c.after), b = splitNoteStr(c.before); return c.kind === '변경' && chgHead(a[0]) === chgHead(b[0]) && a[1] !== b[1]; }
+function headChg(c) { return c.kind !== '변경' || chgHead(c.before) !== chgHead(c.after); }
+function headNow(date, room) { var c = L.computeCell(date, L.activeRes(S.D.res || [], room), liveNow()); return c.k === 'clean' ? '청소 ' + c.n + '박' : c.k === 'nosame' ? '당일예약 x' : ''; }
+function chgOrder(cs) { var o = {}; cs.map(function (c, i) { return [String(c.ts), i, c.id]; }).sort(function (a, b) { return a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : a[1] - b[1]; }).forEach(function (x, i) { o[x[2]] = i; }); return o; }
 function hiddenIds() {
-  var out = {}, cs = S.D.changes || [];
-  var cxs = cs.filter(function (x) { return x.kind === '취소'; });
-  Object.keys(pendingCx()).forEach(function (key) { var p = key.split('|'); cxs.push({ kind: '취소', date: p[0], room: p[1], ts: '9999', pending: true }); });
+  var out = {}, cs = S.D.changes || [], ord = chgOrder(cs), last = {}, cut = {}, now = {};
+  cs.forEach(function (c) {
+    var key = c.date + '|' + c.room;
+    if (!(key in now)) now[key] = headNow(c.date, c.room);
+    if (!headChg(c)) return;
+    if (!last[key] || ord[c.id] > ord[last[key].id]) last[key] = c;
+    if (c.kind === '취소' && !(cut[key] > ord[c.id])) cut[key] = ord[c.id];
+  });
+  cs.forEach(function (c) {
+    var key = c.date + '|' + c.room;
+    if (noteChg(c)) { if (!now[key] || cut[key] > ord[c.id]) out[c.id] = 1; return; }
+    if (last[key] && ord[last[key].id] > ord[c.id]) { out[c.id] = 1; return; }
+    if ((c.kind === '취소' ? '' : chgHead(c.after)) !== now[key]) { out[c.id] = 1; return; }
+    if (c.kind === '취소' && firstShownMin(c) > tsMin(c.ts)) out[c.id] = 1;
+  });
+  // 3시에 다음 체크인 날 청소가 취소되면 그 앞 당일예약 x 줄도 같이 내린다(사용자 지시 2026-11-26) — 지금도 취소인 칸만
+  var cxs = Object.keys(last).filter(function (key) { return last[key].kind === '취소' && !now[key]; }).map(function (key) { return last[key]; });
+  Object.keys(pendingCx()).forEach(function (key) { var p = key.split('|'); cxs.push({ date: p[0], room: p[1], ts: '9999' }); });
   cxs.forEach(function (x) {
     var rs = L.activeRes(S.D.res || [], x.room);
     if (!rs.some(function (r) { return r.checkin === x.date; })) return;
     var prev = '';
     rs.forEach(function (r) { if (r.checkout < x.date && r.checkout > prev) prev = r.checkout; });
-    cs.forEach(function (c) {
-      if (c === x || c.room !== x.room || c.kind === '취소' || String(c.ts) > String(x.ts)) return;
-      if (c.date === x.date || (prev && c.date === prev && /^당일예약 x/.test(String(c.after)))) out[c.id] = 1;
-    });
+    cs.forEach(function (c) { if (prev && c.date === prev && c.room === x.room && c.kind !== '취소' && String(c.ts) <= String(x.ts) && /^당일예약 x/.test(String(c.after))) out[c.id] = 1; });
   });
   // 지난 기록(RULE_FROM 전)은 예전 기준 그대로 둔다(사용자 지시 2026-12-03 "과거는 잊어")
   cs.forEach(function (c) {
@@ -1139,6 +1160,17 @@ function noteItems(str, room, date) {
   return out.filter(function (t) { return t.trim(); });
 }
 function noteLine(t) { t = String(t).trim(); return /^[*\-·•▪.]/.test(t) ? t : '* ' + t; }
+// 같은 칸에서 이 줄에 밀려 빠진 옛 줄에 떠 있던 전달사항(이 기기가 아직 확인 안 했고, 밀려날 때 화면에 남아 있던 것) — 남는 줄에 같이 보여 준다
+function carriedNotes(c) {
+  var cs = S.D.changes || [], ord = chgOrder(cs), out = [];
+  cs.forEach(function (r) {
+    if (r.room !== c.room || r.date !== c.date || ord[r.id] >= ord[c.id] || r.kind === '취소' || noteChg(r) || isSeen(r) || !alertable(r)) return;
+    if (tsMin(c.ts) >= firstShownMin(r) + CHG_TTL_MIN) return;
+    var a = noteItems(splitNoteStr(r.after)[1], r.room, r.date), b = r.kind === '변경' ? noteItems(splitNoteStr(r.before)[1], r.room, r.date) : [];
+    a.forEach(function (t) { if (b.indexOf(t) < 0) out.push(t); });
+  });
+  return out;
+}
 function chgBody(c) {
   if (c.kind === '취소') return ico(c.after);
   var a = splitNoteStr(c.after), b = splitNoteStr(c.before);
@@ -1149,7 +1181,8 @@ function chgBody(c) {
     return lines.length ? '<div class="nl">' + lines.map(h).join('<br>') + '</div>' : '전달사항 삭제';
   }
   // 추가 일정은 호실·날짜·청소 종류(청소 N박 / 당일예약 x)만 — 수건·인원은 쓰지 않는다(사용자 지시 2026-12-03)
-  var ls = (c.kind === '변경' ? fresh : after).map(noteLine);
+  var keep = c.kind === '변경' && headChg(c) ? carriedNotes(c) : [];
+  var ls = (c.kind === '변경' ? after.filter(function (t) { return fresh.indexOf(t) >= 0 || keep.indexOf(t) >= 0; }) : after).map(noteLine);
   return h(chgHead(a[0])) + (ls.length ? '<div class="nl">' + ls.map(h).join('<br>') + '</div>' : '');
 }
 
@@ -1619,6 +1652,6 @@ try {
 } catch (e) { start('vendor'); }
 })();
 </script>
-<script>(function(){var V='2026-12-09a';setTimeout(function(){fetch(location.pathname+location.search,{cache:'reload'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var V='([^']+)'/);if(m&&m[1]!==V)location.reload()}).catch(function(){})},1500)})();</script>
+<script>(function(){var V='2026-12-21a';setTimeout(function(){fetch(location.pathname+location.search,{cache:'reload'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var V='([^']+)'/);if(m&&m[1]!==V)location.reload()}).catch(function(){})},1500)})();</script>
 </body>
 </html>
