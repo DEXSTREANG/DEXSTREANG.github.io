@@ -281,17 +281,29 @@ function cutoffPassed(date, now) {
   return now.today > d1 || (now.today === d1 && now.nowMin >= CUTOFF_MIN);
 }
 
-var SMALL_CAP = { '와우산로': 30 };
-var SMALL_CAP_DEFAULT = 25;
-
+/* 수건 기준 (사장님 2026-12-07 확정 · 2026-12-23 적용)
+   작은수건: 1박 = 소형 인원×2 · 와우산로 인원수 / 2박↑ = 인원×박수, 5박↑이고 한 장씩 더 줘도 20장 이하면 인원×(박수+1)
+             상한 5명 이하 24장 · 6명 이상 28장 — 넘으면 상한 안에서 인원 배수로(한 사람 2장은 30장을 안 넘으면 지킴)
+   큰 수건: 인원수. 소형 1박 한국인(예약 메모에 '한국인' — 업체 화면 자료엔 kr 표시만 나감)만 0 — 비싼 날 체크인은 한국인도 인원수 */
+var SMALL_CAP_FEW = 24, SMALL_CAP_MANY = 28, SMALL_MAX = 30;
+var PEAK_MD = ['12-24', '12-25', '12-31', '01-01'];
+var PEAK_YMD = ['2027-02-06', '2027-02-07', '2027-02-08', '2027-02-09', '2027-09-14', '2027-09-15', '2027-09-16'];
+function isPeak(date) { date = String(date || ''); return PEAK_MD.indexOf(date.substr(5)) >= 0 || PEAK_YMD.indexOf(date) >= 0; }
+function isKorean(r) { return !!r && (r.kr === 1 || r.kr === true || String(r.memo || '').indexOf('한국인') >= 0); }
 function smallTowels(room, g, n) {
-  var cap = SMALL_CAP[room] || SMALL_CAP_DEFAULT;
   if (!(g > 0) || !(n > 0)) return g * n;
-  var per = (n === 1 && room !== '와우산로') ? 2 : n;
+  if (n === 1) return room === '와우산로' ? g : g * 2;
+  var per = (n >= 5 && g * (n + 1) <= 20) ? n + 1 : n;
+  var cap = g <= 5 ? SMALL_CAP_FEW : SMALL_CAP_MANY;
   if (g * per <= cap) return g * per;
-  return g * Math.max(1, Math.min(per, Math.floor(cap / g)));
+  per = Math.max(1, Math.floor(cap / g));
+  if (per < 2 && g * 2 <= SMALL_MAX) per = 2;
+  return g * per;
 }
-function bigTowels(g, n, room) { return (n === 1 && room !== '와우산로') ? 0 : g; }
+function bigTowels(g, n, room, r) {
+  if (n === 1 && room !== '와우산로' && isKorean(r) && !isPeak(r.checkin)) return 0;
+  return g;
+}
 function computeCell(date, rs, now) {
   var co = null, ci = null, stay = false;
   for (var i = 0; i < rs.length; i++) {
@@ -301,11 +313,11 @@ function computeCell(date, rs, now) {
     if (r.checkin < date && date < r.checkout) stay = true;
   }
   var n, g;
-  if (ci && (co || (!stay && !cutoffPassed(date, now)))) { n = nightsOf(ci); g = Number(ci.guests); return { k: 'clean', g: g, n: n, small: smallTowels(ci.room, g, n), big: bigTowels(g, n, ci.room) }; }
+  if (ci && (co || (!stay && !cutoffPassed(date, now)))) { n = nightsOf(ci); g = Number(ci.guests); return { k: 'clean', g: g, n: n, small: smallTowels(ci.room, g, n), big: bigTowels(g, n, ci.room, ci) }; }
   if (ci || stay) return { k: 'stay' };
   if (co) {
     var nx = nextResAfter(rs, date), c = { k: 'nosame' };
-    if (nx) { n = nightsOf(nx); g = Number(nx.guests); c.next = { date: nx.checkin, g: g, n: n }; c.small = smallTowels(nx.room, g, n); c.big = bigTowels(g, n, nx.room); }
+    if (nx) { n = nightsOf(nx); g = Number(nx.guests); c.next = { date: nx.checkin, g: g, n: n }; c.small = smallTowels(nx.room, g, n); c.big = bigTowels(g, n, nx.room, nx); }
     return c;
   }
   return { k: 'empty' };
@@ -373,12 +385,12 @@ function blockLines(room, date, cell, roomInfo) {
   lines.push(dateLine(date, cell));
   if (cell.k === 'nosame') {
     lines.push('[작은수건]' + (cell.small != null ? ' ' + cell.small : ''));
-    // 다음 손님이 1박이면 와우산로 빼고 큰 수건 줄 없음(사장님 양식, 2026-11-25·12-06)
-    if (!(cell.next && cell.next.n === 1 && room !== '와우산로')) lines.push('[큰 수건]' + (cell.big != null ? ' ' + cell.big : ''));
+    // 큰 수건이 0장이면 큰 수건 줄 없음(소형 1박 한국인 — 사장님 양식 2026-11-25·12-07)
+    if (!(cell.next && cell.big === 0)) lines.push('[큰 수건]' + (cell.big != null ? ' ' + cell.big : ''));
   } else {
     lines.push('게스트 ' + cell.g + '명');
     lines.push('[작은수건] ' + cell.small);
-    if (!(cell.n === 1 && room !== '와우산로')) lines.push('[큰 수건] ' + cell.big);
+    if (cell.big !== 0) lines.push('[큰 수건] ' + cell.big);
   }
   (cell.notes || []).forEach(function (t) { lines.push(noteLine(t)); });
   return lines;
@@ -795,7 +807,7 @@ function planCal(all, cals, today, until, cfg) {
 var LOGIC = {
   ICON: ICON, ROOM_IDS: ROOM_IDS, SMALL_ROOMS: SMALL_ROOMS, pad2: pad2, addDays: addDays, diffDays: diffDays, wdName: wdName, mdLabel: mdLabel,
   mdwLabel: mdwLabel, isYmd: isYmd, makeYmd: makeYmd, isActive: isActive, activeRes: activeRes, findConflicts: findConflicts,
-  computeCell: computeCell, smallTowels: smallTowels, bigTowels: bigTowels, cutoffPassed: cutoffPassed, cancelKeys: cancelKeys, buildBoard: buildBoard, isCleaning: isCleaning, PAY_FROM: PAY_FROM, PRICE: PRICE, priceOf: priceOf, won: won, payOf: payOf, feeItems: feeItems, dateLine: dateLine, blockLines: blockLines, noteLine: noteLine, noteOnlyLines: noteOnlyLines, copyText: copyText,
+  computeCell: computeCell, smallTowels: smallTowels, bigTowels: bigTowels, isPeak: isPeak, isKorean: isKorean, cutoffPassed: cutoffPassed, cancelKeys: cancelKeys, buildBoard: buildBoard, isCleaning: isCleaning, PAY_FROM: PAY_FROM, PRICE: PRICE, priceOf: priceOf, won: won, payOf: payOf, feeItems: feeItems, dateLine: dateLine, blockLines: blockLines, noteLine: noteLine, noteOnlyLines: noteOnlyLines, copyText: copyText,
   cellSig: cellSig, describeCell: describeCell, diffBoard: diffBoard, noticeText: noticeText, splitText: splitText,
   parseMail: parseMail, planMail: planMail, cancelKey: cancelKey, notesFor: notesFor, htmlToText: htmlToText, flatten: flatten,
   GUESS: GUESS, stripGuess: stripGuess, isCalText: isCalText, parseIcs: parseIcs, airbnbCode: airbnbCode, planCal: planCal
@@ -1655,6 +1667,6 @@ try {
 } catch (e) { start('vendor'); }
 })();
 </script>
-<script>(function(){var V='2026-12-21b';setTimeout(function(){fetch(location.pathname+location.search,{cache:'reload'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var V='([^']+)'/);if(m&&m[1]!==V)location.reload()}).catch(function(){})},1500)})();</script>
+<script>(function(){var V='2026-12-23a';setTimeout(function(){fetch(location.pathname+location.search,{cache:'reload'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var V='([^']+)'/);if(m&&m[1]!==V)location.reload()}).catch(function(){})},1500)})();</script>
 </body>
 </html>
