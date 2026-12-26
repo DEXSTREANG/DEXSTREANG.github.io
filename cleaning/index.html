@@ -96,7 +96,7 @@ button{border:0;background:none;padding:0;cursor:pointer}
 .fee .tot .sm{font-size:.9rem;padding-top:0}
 .fee{container-type:inline-size}.fee .r0{--rc:#98A1AE}
 .fee .tot span{min-width:0}.fee .nw{white-space:nowrap}.fee .tot b{white-space:nowrap;margin-left:.6rem}
-.fee .tot .x{font-size:.9rem;color:#FF9A3D;padding-top:0}
+.fee .tot .xn{font-size:.9rem;color:#FF9A3D;padding-top:0}.fee .tot span,.fee .af{word-break:keep-all}
 .fee .all{padding:0;overflow:hidden}
 .fee .ah{display:flex;width:100%;align-items:center;justify-content:space-between;gap:.3rem .6rem;flex-wrap:wrap;padding:.8rem .85rem;text-align:left;font-size:1.05rem;color:var(--sub)}
 .fee .ah b{margin-left:auto;font-size:1.15rem;color:var(--tx);white-space:nowrap}.fee .ah i{font-style:normal;margin-left:.45rem;color:var(--sub);font-weight:400}
@@ -104,6 +104,9 @@ button{border:0;background:none;padding:0;cursor:pointer}
 .fee .mr small{color:var(--sub);font-size:.86rem;margin-left:.45rem;white-space:nowrap}.fee .mr b{font-weight:800;white-space:nowrap;margin-left:auto}
 .fee .mr .o{flex-basis:100%;text-align:right;color:#FF9A3D;font-size:.86rem}
 .fee .af{padding:.6rem .85rem .75rem;border-top:1px solid var(--ln);color:var(--sub);font-size:.86rem;line-height:1.5}
+.fee .af2{margin:.1rem .95rem .9rem;color:var(--sub);font-size:.86rem;line-height:1.5;word-break:keep-all}
+.fee .xbtn{flex:none;margin-left:auto;border:1px solid var(--ln);color:var(--sub);font-size:.95rem;border-radius:.6rem;padding:.35rem .7rem;white-space:nowrap}
+.fee .xbtn.on{background:var(--red);border-color:var(--red);color:#fff;font-weight:800;white-space:normal;word-break:keep-all;width:min-content;min-width:7.4rem;line-height:1.3}
 .fee .oth{display:flex;width:calc(100% - 1.75rem);margin:.75rem .875rem 0;padding:.65rem .85rem;align-items:center;justify-content:space-between;gap:.2rem .6rem;flex-wrap:wrap;text-align:left;border:1.5px solid #FF9A3D;border-radius:.8rem;color:var(--tx)}
 .fee .oth b{color:#FF9A3D;white-space:nowrap;margin-left:auto}
 .fee .it{display:flex;align-items:center;justify-content:space-between;gap:.6rem;background:var(--pp);border-radius:.8rem;padding:.65rem .8rem;margin:0 .875rem .5rem;border-left:5px solid var(--rc)}
@@ -1357,7 +1360,8 @@ function feeBook() {
   var cur = S.now.today.substr(0, 7), first = L.PAY_FROM.substr(0, 7), near = L.shiftYm(cur, -1), pay = S.D.pay || {}, out = [], from = S.A.fee || near < first ? first : near;
   (S.A.fee || []).forEach(function (o) {
     if (o.m >= near) return;
-    var x = { m: o.m, n: o.n, s: o.s, b: o.b, p: o.p, k: o.k, x: o.x, u: [] }, have = {};
+    var x = { m: o.m, n: o.n, s: o.s, b: o.b, p: o.p, k: o.k, u: [] }, have = {};
+    x.x = o.x.filter(function (u) { var q = pay[u[0] + '|' + u[1]]; if (!q || q.at) return true; x.p -= u[2]; return false; });   /* 방금 취소한 것 */
     o.u.forEach(function (u) { var k = u[0] + '|' + u[1]; have[k] = 1; if (pay[k] && pay[k].at) x.p += u[2]; else x.u.push(u); });
     Object.keys(S.feeJust).forEach(function (k) { var u = S.feeJust[k]; if (u[0].substr(0, 7) === o.m && !have[k] && pay[k] && !pay[k].at) { x.p -= u[2]; x.u.push(u); } });
     out.push(x); from = L.shiftYm(o.m, 1);
@@ -1384,7 +1388,7 @@ function adminFee() {
   out += '<div class="box tot"><div><span>청소 ' + o.n + '건</span><b>' + L.won(o.s) + '</b></div>'
     + (kinds.length ? '<div class="sm"><span>' + kinds.join(' · ') + '</span></div>' : '')
     + '<div class="g"><span>입금 완료</span><b>' + L.won(o.p) + '</b></div>'
-    + (o.x.length ? '<div class="x"><span>이 가운데 ' + L.won(feeSum(o.x)) + '은 지금 일정에 청소가 없는 날에 입금한 돈이에요 — ' + o.x.map(function (u) { return feeDay(u[0]) + ' ' + ROOM_SHORT[u[1]]; }).join(', ') + '</span></div>' : '')
+    + (o.x.length ? '<div class="xn"><span>이 가운데 ' + L.won(feeSum(o.x)) + '은 지금 일정에 청소가 없는 날에 입금한 돈이에요. 아래에 따로 모았어요</span></div>' : '')
     + '<div class="' + (o.u.length ? 'o' : 'g') + '"><span>남은 입금 (' + o.u.length + '건)</span><b>' + L.won(feeSum(o.u)) + '</b></div>'
     + (tip.length ? '<div class="sm"><span>' + tip.join(' · ') + '</span></div>' : '') + '</div>';
   if (S.A.fee) {
@@ -1398,7 +1402,7 @@ function adminFee() {
     out += '<button class="oth" data-act="' + (oth.length === 1 ? 'fee-go" data-m="' + oth[0].m : 'fee-all" data-on="1') + '"><span>' + (oth.length > 1 ? '다른 달' : oth[0].m.substr(0, 4) === o.m.substr(0, 4) ? (+oth[0].m.substr(5, 2)) + '월' : ymKo(oth[0].m)) + '에 입금 안 한 청소 ' + oth.reduce(function (a, x) { return a + x.u.length; }, 0) + '건</span><b>' + L.won(oth.reduce(function (a, x) { return a + feeSum(x.u); }, 0)) + ' ›</b></button>';
   }
   rows = o.u.map(function (u) { have[u[0] + '|' + u[1]] = 1; return [u, 0]; });
-  Object.keys(S.feeJust).forEach(function (k) { var u = S.feeJust[k]; if (u[0].substr(0, 7) === o.m && !have[k]) rows.push([u, 1]); });
+  Object.keys(S.feeJust).forEach(function (k) { var u = S.feeJust[k], p = (S.D.pay || {})[k]; if (u[0].substr(0, 7) === o.m && !have[k] && p && p.at && !o.x.some(function (x) { return x[0] + '|' + x[1] === k; })) rows.push([u, 1]); });
   rows.sort(function (a, b) { return a[0][0] !== b[0][0] ? (a[0][0] < b[0][0] ? 1 : -1) : L.ROOM_IDS.indexOf(a[0][1]) - L.ROOM_IDS.indexOf(b[0][1]); });
   if (rows.length) {
     out += '<div class="secth">' + (o.u.length ? '입금 안 한 청소' : '이 달은 모두 입금했어요') + '</div>' + rows.map(function (w) {
@@ -1406,6 +1410,12 @@ function adminFee() {
       return '<div class="it ' + RC[u[1]] + (w[1] ? ' ok' : '') + '"><span class="l"><span class="rn ' + RC[u[1]] + '">' + ROOM_SHORT[u[1]] + '</span><span class="d">' + feeDay(u[0]) + '</span><span class="a">' + L.won(u[2]) + '</span></span>'
         + (w[1] ? '<span class="pd">입금 완료<button class="undo" data-act="pay" data-on="0"' + key + '>취소</button></span>' : '<button class="paybtn" data-act="pay" data-on="1" data-a="' + u[2] + '"' + key + '>입금 완료</button>') + '</div>';
     }).join('');
+  }
+  if (o.x.length) {   /* 입금한 뒤 예약 날짜가 바뀌었거나 취소된 것. 잘못 남은 표시는 여기서 지운다 — 되돌릴 자리가 없으니 두 번 눌러야 지워진다 */
+    out += '<div class="secth">청소가 없는 날에 입금한 것</div>' + o.x.map(function (u) {
+      var ask = S.ask === 'payx:' + u[0] + '|' + u[1];
+      return '<div class="it ' + RC[u[1]] + '"><span class="l"><span class="rn ' + RC[u[1]] + '">' + ROOM_SHORT[u[1]] + '</span><span class="d">' + feeDay(u[0]) + '</span><span class="a">' + L.won(u[2]) + '</span></span><button class="xbtn' + (ask ? ' on' : '') + '" data-act="pay-x" data-d="' + u[0] + '" data-r="' + u[1] + '">' + (ask ? '한 번 더 누르면 지워져요' : '입금 취소') + '</button></div>';
+    }).join('') + '<div class="af2">예약 날짜가 바뀌어 남은 표시면 입금 취소를 누르고, 바뀐 날짜 청소에 입금 완료를 눌러 주세요.</div>';
   }
   return out + '</div>';
 }
@@ -1608,11 +1618,12 @@ var ACT = {
   done: function (e) { var d = e.getAttribute('data-d'), r = e.getAttribute('data-r'), on = e.getAttribute('data-on') === '1'; quick([{ t: 'done', key: d + '|' + r, on: on }], 'apiDone', d, r, on).then(function (ok) { if (ok && on) toast('청소 완료로 표시했어요'); }); },
   ack: function (e) { var id = e.getAttribute('data-id'); quick([{ t: 'ack', id: id }], 'apiAck', [id]); },
   pay: function (e) { var d = e.getAttribute('data-d'), r = e.getAttribute('data-r'), on = e.getAttribute('data-on') === '1'; if (payTwice(d + '|' + r)) return; if (on && S.tab === 'admin') S.feeJust[d + '|' + r] = [d, r, +e.getAttribute('data-a')]; quick([{ t: 'pay', key: d + '|' + r, on: on }], 'apiPay', d, r, on).then(function (ok) { if (ok && on && S.tab !== 'admin') toast('입금 완료로 표시했어요'); }); },
+  'pay-x': function (e) { var d = e.getAttribute('data-d'), r = e.getAttribute('data-r'), k = 'payx:' + d + '|' + r; if (S.ask !== k) { S.ask = k; render(); return; } S.ask = ''; quick([{ t: 'pay', key: d + '|' + r, on: false }], 'apiPay', d, r, false).then(function (ok) { if (ok) toast('입금 표시를 지웠어요'); }); },
   'pay-amt': function (e) { S.sheet = { t: 'payamt', date: e.getAttribute('data-d'), room: e.getAttribute('data-r') }; renderSheet(); },
   'payamt-save': function (e) { act('apiPayAmt', e.getAttribute('data-d'), e.getAttribute('data-r'), val('pa_amt')).then(function (ok) { if (ok) { S.sheet = null; renderSheet(); toast('금액을 저장했어요'); } }); },
   'payamt-reset': function (e) { act('apiPayAmt', e.getAttribute('data-d'), e.getAttribute('data-r'), '').then(function (ok) { if (ok) { S.sheet = null; renderSheet(); toast('기본 금액으로 돌렸어요'); } }); },
-  'fee-mon': function (e) { if (e.disabled) return; S.feeMon = shiftMonth(S.feeMon || S.now.today.substr(0, 7), +e.getAttribute('data-n')); S.feeJust = {}; render(); },
-  'fee-go': function (e) { S.feeMon = e.getAttribute('data-m'); S.feeJust = {}; window.scrollTo(0, 0); render(); },
+  'fee-mon': function (e) { if (e.disabled) return; S.feeMon = shiftMonth(S.feeMon || S.now.today.substr(0, 7), +e.getAttribute('data-n')); S.feeJust = {}; S.ask = ''; render(); },
+  'fee-go': function (e) { S.feeMon = e.getAttribute('data-m'); S.feeJust = {}; S.ask = ''; window.scrollTo(0, 0); render(); },
   'fee-all': function (e) { S.feeOpen = e.getAttribute('data-on') ? true : !S.feeOpen; render(); },
   'ack-all': function () { var ids = unacked().map(function (c) { return c.id; }); quick(ids.map(function (id) { return { t: 'ack', id: id }; }), 'apiAck', ids); },
   sub: function (e) { S.sub = e.getAttribute('data-v'); S.ask = ''; S.feeJust = {}; window.scrollTo(0, 0); render(); },
@@ -1737,6 +1748,6 @@ try {
 } catch (e) { start('vendor'); }
 })();
 </script>
-<script>(function(){var V='2026-12-27a';setTimeout(function(){fetch(location.pathname+location.search,{cache:'reload'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var V='([^']+)'/);if(m&&m[1]!==V)location.reload()}).catch(function(){})},1500)})();</script>
+<script>(function(){var V='2026-12-27b';setTimeout(function(){fetch(location.pathname+location.search,{cache:'reload'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var V='([^']+)'/);if(m&&m[1]!==V)location.reload()}).catch(function(){})},1500)})();</script>
 </body>
 </html>
