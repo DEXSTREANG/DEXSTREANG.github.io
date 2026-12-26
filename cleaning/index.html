@@ -83,9 +83,9 @@ button{border:0;background:none;padding:0;cursor:pointer}
 .donebar{margin-top:.7rem;color:var(--grn);display:flex;justify-content:space-between;align-items:center}
 .donebar button{font-size:.85rem;color:var(--sub);text-decoration:underline}
 
-.pay{margin-top:.6rem;padding-top:.6rem;border-top:1px solid var(--ln);display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+.pay{margin-top:.6rem;padding-top:.6rem;border-top:1px solid var(--ln);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.4rem .5rem}
 .pay .amt{color:var(--sub);font-size:1rem;padding:0}
-.pay .pr{display:flex;align-items:center}
+.pay .pr{display:flex;align-items:center;margin-left:auto}
 .pay .chip{background:#2C313B;color:#E6E9EE;font-weight:800;font-size:1rem;border-radius:.6rem;padding:.35rem .75rem;white-space:nowrap}
 .pay .wait{color:var(--sub);font-size:1rem;border:1.5px solid #5C6573;border-radius:.6rem;padding:.3rem .7rem;white-space:nowrap}
 .pay .paybtn{border:2px solid var(--tx);color:var(--tx);font-weight:800;font-size:1.05rem;border-radius:.7rem;padding:.45rem .9rem;white-space:nowrap}
@@ -94,9 +94,26 @@ button{border:0;background:none;padding:0;cursor:pointer}
 .fee .tot div{display:flex;justify-content:space-between;align-items:baseline;padding:.3rem 0;font-size:1.05rem;color:var(--sub)}
 .fee .tot b{color:var(--tx);font-size:1.15rem}.fee .tot .g b{color:var(--tx)}.fee .tot .o b{color:#FF9A3D}
 .fee .tot .sm{font-size:.9rem;padding-top:0}
-.fee .it{display:flex;align-items:center;justify-content:space-between;gap:.5rem;background:var(--pp);border-radius:.8rem;padding:.65rem .8rem;margin:0 .875rem .5rem;border-left:5px solid var(--rc)}
-.fee .it .l{display:flex;align-items:center;gap:.5rem;flex-wrap:nowrap;white-space:nowrap;min-width:0}.fee .it .d{color:var(--sub)}.fee .it .a{font-weight:800}
-.fee .it .paybtn{border:2px solid var(--tx);color:var(--tx);font-weight:800;border-radius:.6rem;padding:.3rem .65rem;white-space:nowrap}
+.fee{container-type:inline-size}.fee .r0{--rc:#98A1AE}
+.fee .tot span{min-width:0}.fee .nw{white-space:nowrap}.fee .tot b{white-space:nowrap;margin-left:.6rem}
+.fee .tot .x{font-size:.9rem;color:#FF9A3D;padding-top:0}
+.fee .all{padding:0;overflow:hidden}
+.fee .ah{display:flex;width:100%;align-items:center;justify-content:space-between;gap:.3rem .6rem;flex-wrap:wrap;padding:.8rem .85rem;text-align:left;font-size:1.05rem;color:var(--sub)}
+.fee .ah b{margin-left:auto;font-size:1.15rem;color:var(--tx);white-space:nowrap}.fee .ah i{font-style:normal;margin-left:.45rem;color:var(--sub);font-weight:400}
+.fee .mr{display:flex;width:100%;align-items:baseline;justify-content:space-between;gap:.1rem .6rem;flex-wrap:wrap;padding:.6rem .85rem;text-align:left;border-top:1px solid var(--ln)}
+.fee .mr small{color:var(--sub);font-size:.86rem;margin-left:.45rem;white-space:nowrap}.fee .mr b{font-weight:800;white-space:nowrap;margin-left:auto}
+.fee .mr .o{flex-basis:100%;text-align:right;color:#FF9A3D;font-size:.86rem}
+.fee .af{padding:.6rem .85rem .75rem;border-top:1px solid var(--ln);color:var(--sub);font-size:.86rem;line-height:1.5}
+.fee .oth{display:flex;width:calc(100% - 1.75rem);margin:.75rem .875rem 0;padding:.65rem .85rem;align-items:center;justify-content:space-between;gap:.2rem .6rem;flex-wrap:wrap;text-align:left;border:1.5px solid #FF9A3D;border-radius:.8rem;color:var(--tx)}
+.fee .oth b{color:#FF9A3D;white-space:nowrap;margin-left:auto}
+.fee .it{display:flex;align-items:center;justify-content:space-between;gap:.6rem;background:var(--pp);border-radius:.8rem;padding:.65rem .8rem;margin:0 .875rem .5rem;border-left:5px solid var(--rc)}
+.fee .it .l{display:flex;align-items:center;gap:.15rem .5rem;flex-wrap:wrap;white-space:nowrap;min-width:0;flex:1}.fee .it .rn{max-width:100%;overflow:hidden;text-overflow:ellipsis}.fee .it .d{color:var(--sub)}.fee .it .a{font-weight:800}
+.fee .it .paybtn{flex:none;border:2px solid var(--tx);color:var(--tx);font-weight:800;border-radius:.6rem;padding:.3rem .65rem;white-space:nowrap}
+.fee .it.ok .a,.fee .it.ok .rn{opacity:.55}
+.fee .it .pd{flex:none;display:flex;flex-direction:column;align-items:center;min-width:5.6rem;line-height:1.3;color:var(--grn);font-weight:800;font-size:.9rem;white-space:nowrap}
+.fee .it .undo{color:var(--sub);font-weight:400;font-size:.85rem;text-decoration:underline;padding:.05rem .8rem}
+@container (max-width:23.4rem){.fee .it .a{flex-basis:100%}}
+@media (max-width:389px){.appbar{flex-wrap:wrap;gap:.3rem .5rem}.tools{margin-left:auto}}
 .offl{margin:.3rem .875rem 1rem;color:var(--sub);font-size:.95rem}
 .none{margin:1.2rem .875rem;padding:1.4rem 1rem;text-align:center;color:var(--sub);background:var(--pp);border-radius:.9rem}
 .monthbar{display:flex;align-items:center;justify-content:space-between;padding:.7rem .6rem .5rem}
@@ -350,15 +367,19 @@ function isCleaning(k) { return k === 'clean' || k === 'nosame'; }
 
 
 var PAY_FROM = '2026-11-22';                 
-var PRICE = { small: 55000, big: 95000 };    
-function priceOf(room) { return room === '와우산로' ? PRICE.big : PRICE.small; }
+var PRICES = [{ from: '2026-11-22', small: 55000, big: 95000 }];
+function priceOf(room, date) {
+  var p = PRICES[0];
+  PRICES.forEach(function (x) { if (x.from <= String(date || '9999')) p = x; });
+  return room === '와우산로' ? p.big : p.small;
+}
 function won(n) {
   n = Math.round(Number(n) || 0);
   return (n < 0 ? '-' : '') + '₩' + String(Math.abs(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 }
 function payOf(pay, date, room) {
   var p = (pay || {})[date + '|' + room] || {}, custom = p.amt !== '' && p.amt != null && !isNaN(Number(p.amt));
-  return { amt: custom ? Number(p.amt) : priceOf(room), base: priceOf(room), custom: custom, at: p.at || '' };
+  return { amt: custom ? Number(p.amt) : priceOf(room, date), base: priceOf(room, date), custom: custom, at: p.at || '' };
 }
 
 function feeItems(all, notes, fromDate, toDate, now, pay) {
@@ -374,6 +395,21 @@ function feeItems(all, notes, fromDate, toDate, now, pay) {
     });
   });
   return out;
+}
+function shiftYm(ym, n) { var k = (+ym.substr(0, 4)) * 12 + (+ym.substr(5, 2)) - 1 + n; return Math.floor(k / 12) + '-' + pad2(k % 12 + 1); }
+function feeMonth(ym, all, now, pay) {
+  var o = { m: ym, n: 0, s: 0, b: 0, p: 0, k: {}, u: [], x: [] }, seen = {};
+  feeItems(all, [], ym + '-01', ym + '-31', now, pay).forEach(function (i) {
+    var t = (i.room === '와우산로' ? '3BR' : '소형') + '|' + i.base;
+    seen[i.date + '|' + i.room] = 1; o.n++; o.s += i.amt; o.b += i.base; o.k[t] = (o.k[t] || 0) + 1;
+    if (i.at) o.p += i.amt; else o.u.push([i.date, i.room, i.amt]);
+  });
+  Object.keys(pay || {}).sort().forEach(function (key) {
+    var q = key.split('|'), a;
+    if (q[0].substr(0, 7) !== ym || q[0] < PAY_FROM || seen[key] || !pay[key].at) return;
+    a = payOf(pay, q[0], q[1]).amt; o.p += a; o.x.push([q[0], q[1], a]);
+  });
+  return o;
 }
 
 
@@ -807,7 +843,7 @@ function planCal(all, cals, today, until, cfg) {
 var LOGIC = {
   ICON: ICON, ROOM_IDS: ROOM_IDS, SMALL_ROOMS: SMALL_ROOMS, pad2: pad2, addDays: addDays, diffDays: diffDays, wdName: wdName, mdLabel: mdLabel,
   mdwLabel: mdwLabel, isYmd: isYmd, makeYmd: makeYmd, isActive: isActive, activeRes: activeRes, findConflicts: findConflicts,
-  computeCell: computeCell, smallTowels: smallTowels, bigTowels: bigTowels, isPeak: isPeak, isKorean: isKorean, cutoffPassed: cutoffPassed, cancelKeys: cancelKeys, buildBoard: buildBoard, isCleaning: isCleaning, PAY_FROM: PAY_FROM, PRICE: PRICE, priceOf: priceOf, won: won, payOf: payOf, feeItems: feeItems, dateLine: dateLine, blockLines: blockLines, noteLine: noteLine, noteOnlyLines: noteOnlyLines, copyText: copyText,
+  computeCell: computeCell, smallTowels: smallTowels, bigTowels: bigTowels, isPeak: isPeak, isKorean: isKorean, cutoffPassed: cutoffPassed, cancelKeys: cancelKeys, buildBoard: buildBoard, isCleaning: isCleaning, PAY_FROM: PAY_FROM, PRICES: PRICES, priceOf: priceOf, won: won, payOf: payOf, feeItems: feeItems, feeMonth: feeMonth, shiftYm: shiftYm, dateLine: dateLine, blockLines: blockLines, noteLine: noteLine, noteOnlyLines: noteOnlyLines, copyText: copyText,
   cellSig: cellSig, describeCell: describeCell, diffBoard: diffBoard, noticeText: noticeText, splitText: splitText,
   parseMail: parseMail, planMail: planMail, cancelKey: cancelKey, notesFor: notesFor, htmlToText: htmlToText, flatten: flatten,
   GUESS: GUESS, stripGuess: stripGuess, isCalText: isCalText, parseIcs: parseIcs, airbnbCode: airbnbCode, planCal: planCal
@@ -823,7 +859,7 @@ var CL_EXEC = "https://script.google.com/macros/s/AKfycbz6MOG4oQWr_PCwk5tRgXs4LF
 'use strict';
 var L = LOGIC;
 var PREVIEW = (typeof SERVER !== 'undefined');
-var S = { mode: 'vendor', role: '', D: null, A: null, now: null, gate: null, tab: 'today', day: '', mon: '', fs: 2, sheet: null, sub: 'todo', busy: 0, err: '', ask: '', calJump: true, noteRoom: '' };
+var S = { mode: 'vendor', role: '', D: null, A: null, now: null, gate: null, tab: 'today', day: '', mon: '', fs: 2, sheet: null, sub: 'todo', busy: 0, err: '', ask: '', calJump: true, noteRoom: '', feeMon: '', feeOpen: false, feeJust: {} };
 var store = {
   get: function (k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } },
   set: function (k, v) { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch (e) {} }
@@ -1316,34 +1352,66 @@ function adminSet() {
   out += '<div class="box"><h3>전달 글 첫 줄</h3><label class="fld">청소가 추가될 때<input id="s_h1" value="' + h(set.heads.add) + '"></label><label class="fld">내용이 바뀔 때<input id="s_h2" value="' + h(set.heads.change) + '"></label><label class="fld">청소가 취소될 때<input id="s_h3" value="' + h(set.heads.cancel) + '"></label><div class="row"><button class="btn sm fill" data-act="heads-save">저장</button></div></div>';
   return out;
 }
-function feeAll() { return L.feeItems(S.D.res, S.D.notes, L.PAY_FROM, S.now.today, S.now, S.D.pay); }
+/* 청소비: 달마다 한 줄(첫 달 → 이번 달). 이번 달·지난달은 화면이 가진 예약으로 바로 세고, 그 앞 달은 서버가 장부에서 세어 보낸 줄에 방금 누른 것만 얹는다 */
+function feeBook() {
+  var cur = S.now.today.substr(0, 7), first = L.PAY_FROM.substr(0, 7), near = L.shiftYm(cur, -1), pay = S.D.pay || {}, out = [], from = S.A.fee || near < first ? first : near;
+  (S.A.fee || []).forEach(function (o) {
+    if (o.m >= near) return;
+    var x = { m: o.m, n: o.n, s: o.s, b: o.b, p: o.p, k: o.k, x: o.x, u: [] }, have = {};
+    o.u.forEach(function (u) { var k = u[0] + '|' + u[1]; have[k] = 1; if (pay[k] && pay[k].at) x.p += u[2]; else x.u.push(u); });
+    Object.keys(S.feeJust).forEach(function (k) { var u = S.feeJust[k]; if (u[0].substr(0, 7) === o.m && !have[k] && pay[k] && !pay[k].at) { x.p -= u[2]; x.u.push(u); } });
+    out.push(x); from = L.shiftYm(o.m, 1);
+  });
+  for (var ym = from; ym <= cur; ym = L.shiftYm(ym, 1)) out.push(L.feeMonth(ym, S.D.res, S.now, pay));
+  return out;
+}
+var PAYT = { k: '', t: 0 };
+/* 같은 청소를 빠르게 두 번 누른 것은 한 번으로 — 방금 한 표시가 바로 취소되지 않게 */
+function payTwice(k) { var t = Date.now(), two = PAYT.k === k && t - PAYT.t < 700; if (!two) PAYT = { k: k, t: t }; return two; }
+function ymKo(ym) { return (+ym.substr(0, 4)) + '년 ' + (+ym.substr(5, 2)) + '월'; }
+function feeSum(us) { return us.reduce(function (a, u) { return a + u[2]; }, 0); }
+function feeDay(d) { return (+d.substr(5, 2)) + '/' + (+d.substr(8, 2)) + '(' + L.wdName(d) + ')'; }
 function adminFee() {
-  var t = S.now.today, cur = t.substr(0, 7), first = L.PAY_FROM.substr(0, 7), minMon = shiftMonth(cur, -1);
-  if (minMon < first) minMon = first;
-  var ym = S.feeMon || cur; if (ym < minMon) ym = minMon; if (ym > cur) ym = cur; S.feeMon = ym;
-  var rg = monthRange(ym), items = L.feeItems(S.D.res, S.D.notes, rg[0], rg[1], S.now, S.D.pay);
-  var sum = 0, paid = 0, nS = 0, nB = 0, base = 0;
-  items.forEach(function (x) { sum += x.amt; base += x.base; if (x.at) paid += x.amt; if (x.room === '와우산로') nB++; else nS++; });
-  var unpaid = items.filter(function (x) { return !x.at; }).reverse(), extra = sum - base;
-  var out = '<div class="fee"><div class="mon"><button class="step" data-act="fee-mon" data-n="-1"' + (ym <= minMon ? ' disabled style="opacity:.25"' : '') + ' aria-label="지난달">‹</button>' + (+ym.substr(5, 2)) + '월'
-    + '<button class="step" data-act="fee-mon" data-n="1"' + (ym >= cur ? ' disabled style="opacity:.25"' : '') + ' aria-label="다음 달">›</button></div>';
-  out += '<div class="box tot"><div><span>청소 ' + items.length + '건</span><b>' + L.won(sum) + '</b></div>'
-    + '<div class="sm"><span>소형 ' + nS + '건 × ' + L.won(L.PRICE.small) + ' · 3BR ' + nB + '건 × ' + L.won(L.PRICE.big) + (extra ? ' · ' + (extra > 0 ? '추가금 ' : '조정 ') + L.won(extra) : '') + '</span></div>'
-    + '<div class="g"><span>입금 완료</span><b>' + L.won(paid) + '</b></div>'
-    + '<div class="o"><span>남은 입금 (' + unpaid.length + '건)</span><b>' + L.won(sum - paid) + '</b></div>'
-    + (ym === first && L.PAY_FROM.substr(8) !== '01' ? '<div class="sm"><span>' + (+first.substr(5, 2)) + '월은 ' + (+L.PAY_FROM.substr(8)) + '일 청소부터 적어요 · 오늘까지 한 청소만</span></div>' : '<div class="sm"><span>오늘까지 한 청소만</span></div>')
-    + '</div>';
-  if (unpaid.length) {
-    out += '<div class="secth">입금 안 한 청소</div>' + unpaid.map(function (x) {
-      return '<div class="it ' + RC[x.room] + '"><span class="l"><span class="rn ' + RC[x.room] + '">' + ROOM_SHORT[x.room] + '</span><span class="d">' + (+x.date.substr(5, 2)) + '/' + (+x.date.substr(8, 2)) + '(' + L.wdName(x.date) + ')</span><span class="a">' + L.won(x.amt) + '</span></span>'
-        + '<button class="paybtn" data-act="pay" data-on="1" data-d="' + x.date + '" data-r="' + x.room + '">입금 완료</button></div>';
+  var bk = feeBook(), at = bk.length - 1, all = 0, first = bk[0].m, o, extra, kinds, rows, have = {}, oth, d0 = L.PAY_FROM, tip = [];
+  bk.forEach(function (x, i) { all += x.p; if (x.m === S.feeMon) at = i; });
+  o = bk[at]; S.feeMon = o.m; extra = o.s - o.b;
+  kinds = Object.keys(o.k).sort(function (a, b) { return a.split('|')[0] === '3BR' ? 1 : b.split('|')[0] === '3BR' ? -1 : 0; }).map(function (t) { var q = t.split('|'); return '<span class="nw">' + q[0] + ' ' + o.k[t] + '건 × ' + L.won(q[1]) + '</span>'; });
+  if (o.m === d0.substr(0, 7) && d0.substr(8) !== '01') tip.push((+d0.substr(5, 2)) + '월은 ' + (+d0.substr(8)) + '일 청소부터 적었어요');
+  if (at === bk.length - 1) tip.push('오늘까지 한 청소만');
+  if (extra) kinds.push('<span class="nw">' + (extra > 0 ? '추가금 ' : '조정 ') + L.won(extra) + '</span>');
+  var out = '<div class="fee"><div class="mon"><button class="step" data-act="fee-mon" data-n="-1"' + (at === 0 ? ' disabled style="opacity:.25"' : '') + ' aria-label="앞 달">‹</button>' + ymKo(o.m)
+    + '<button class="step" data-act="fee-mon" data-n="1"' + (at === bk.length - 1 ? ' disabled style="opacity:.25"' : '') + ' aria-label="다음 달">›</button></div>';
+  out += '<div class="box tot"><div><span>청소 ' + o.n + '건</span><b>' + L.won(o.s) + '</b></div>'
+    + (kinds.length ? '<div class="sm"><span>' + kinds.join(' · ') + '</span></div>' : '')
+    + '<div class="g"><span>입금 완료</span><b>' + L.won(o.p) + '</b></div>'
+    + (o.x.length ? '<div class="x"><span>이 가운데 ' + L.won(feeSum(o.x)) + '은 지금 일정에 청소가 없는 날에 입금한 돈이에요 — ' + o.x.map(function (u) { return feeDay(u[0]) + ' ' + ROOM_SHORT[u[1]]; }).join(', ') + '</span></div>' : '')
+    + '<div class="' + (o.u.length ? 'o' : 'g') + '"><span>남은 입금 (' + o.u.length + '건)</span><b>' + L.won(feeSum(o.u)) + '</b></div>'
+    + (tip.length ? '<div class="sm"><span>' + tip.join(' · ') + '</span></div>' : '') + '</div>';
+  if (S.A.fee) {
+    out += '<div class="box all"><button class="ah" data-act="fee-all" aria-expanded="' + (S.feeOpen ? 'true' : 'false') + '"><span>지금까지 입금한 청소비</span><b>' + L.won(all) + '<i>' + (S.feeOpen ? '▴' : '▾') + '</i></b></button>'
+      + (S.feeOpen ? bk.slice().reverse().map(function (x) {
+        return '<button class="mr" data-act="fee-go" data-m="' + x.m + '"><span>' + ymKo(x.m) + '<small>청소 ' + x.n + '건</small></span><b>' + L.won(x.p) + '</b>' + (x.u.length ? '<span class="o">남은 입금 ' + x.u.length + '건 ' + L.won(feeSum(x.u)) + '</span>' : '') + '</button>';
+      }).join('') + '<div class="af">' + (+d0.substr(0, 4)) + '년 ' + L.mdLabel(d0) + ' 청소부터 적은 금액이에요. 청소한 달로 모았어요.</div>' : '') + '</div>';
+  }
+  oth = bk.filter(function (x) { return x !== o && x.u.length; });
+  if (oth.length) {
+    out += '<button class="oth" data-act="' + (oth.length === 1 ? 'fee-go" data-m="' + oth[0].m : 'fee-all" data-on="1') + '"><span>' + (oth.length > 1 ? '다른 달' : oth[0].m.substr(0, 4) === o.m.substr(0, 4) ? (+oth[0].m.substr(5, 2)) + '월' : ymKo(oth[0].m)) + '에 입금 안 한 청소 ' + oth.reduce(function (a, x) { return a + x.u.length; }, 0) + '건</span><b>' + L.won(oth.reduce(function (a, x) { return a + feeSum(x.u); }, 0)) + ' ›</b></button>';
+  }
+  rows = o.u.map(function (u) { have[u[0] + '|' + u[1]] = 1; return [u, 0]; });
+  Object.keys(S.feeJust).forEach(function (k) { var u = S.feeJust[k]; if (u[0].substr(0, 7) === o.m && !have[k]) rows.push([u, 1]); });
+  rows.sort(function (a, b) { return a[0][0] !== b[0][0] ? (a[0][0] < b[0][0] ? 1 : -1) : L.ROOM_IDS.indexOf(a[0][1]) - L.ROOM_IDS.indexOf(b[0][1]); });
+  if (rows.length) {
+    out += '<div class="secth">' + (o.u.length ? '입금 안 한 청소' : '이 달은 모두 입금했어요') + '</div>' + rows.map(function (w) {
+      var u = w[0], key = ' data-d="' + u[0] + '" data-r="' + u[1] + '"';
+      return '<div class="it ' + RC[u[1]] + (w[1] ? ' ok' : '') + '"><span class="l"><span class="rn ' + RC[u[1]] + '">' + ROOM_SHORT[u[1]] + '</span><span class="d">' + feeDay(u[0]) + '</span><span class="a">' + L.won(u[2]) + '</span></span>'
+        + (w[1] ? '<span class="pd">입금 완료<button class="undo" data-act="pay" data-on="0"' + key + '>취소</button></span>' : '<button class="paybtn" data-act="pay" data-on="1" data-a="' + u[2] + '"' + key + '>입금 완료</button>') + '</div>';
     }).join('');
   }
   return out + '</div>';
 }
 function viewAdmin() {
   var A = S.A, nTodo = A.todo.length, nOut = A.out.filter(function (o) { return o.kind === '전달' && !o.sent; }).length;
-  var nFee = feeAll().filter(function (x) { return !x.at; }).length;
+  var nFee = feeBook().reduce(function (a, o) { return a + o.u.length; }, 0);
   var tabs = [['todo', '할 일', nTodo], ['res', '예약', 0], ['notes', '전달사항', 0], ['out', '보낼 글', nOut], ['fee', '청소비', nFee], ['set', '설정', 0]];
   var out = '<div class="subnav">' + tabs.map(function (t) { return '<button class="' + (S.sub === t[0] ? 'on' : '') + '" data-act="sub" data-v="' + t[0] + '">' + t[1] + (t[2] ? '<span class="n">' + t[2] + '</span>' : '') + '</button>'; }).join('') + '</div>';
   var fn = { todo: adminTodo, res: adminRes, notes: adminNotes, out: adminOut, fee: adminFee, set: adminSet }[S.sub] || adminTodo;
@@ -1508,7 +1576,7 @@ function copyOut(text) {
 
 var ACT = {
   tab: function (e) {
-    var v = e.getAttribute('data-v'); S.tab = v; S.ask = '';
+    var v = e.getAttribute('data-v'); S.tab = v; S.ask = ''; S.feeJust = {};
     if (v === 'today') S.day = S.now.today;
     if (v === 'tomorrow') S.day = L.addDays(S.now.today, 1);
     if (v === 'cal') { S.mon = S.now.today.substr(0, 7); S.calJump = true; }
@@ -1539,13 +1607,15 @@ var ACT = {
   'copy-url': function () { copyOut(S.A.set.url || ''); },
   done: function (e) { var d = e.getAttribute('data-d'), r = e.getAttribute('data-r'), on = e.getAttribute('data-on') === '1'; quick([{ t: 'done', key: d + '|' + r, on: on }], 'apiDone', d, r, on).then(function (ok) { if (ok && on) toast('청소 완료로 표시했어요'); }); },
   ack: function (e) { var id = e.getAttribute('data-id'); quick([{ t: 'ack', id: id }], 'apiAck', [id]); },
-  pay: function (e) { var d = e.getAttribute('data-d'), r = e.getAttribute('data-r'), on = e.getAttribute('data-on') === '1'; quick([{ t: 'pay', key: d + '|' + r, on: on }], 'apiPay', d, r, on).then(function (ok) { if (ok && on) toast('입금 완료로 표시했어요'); }); },
+  pay: function (e) { var d = e.getAttribute('data-d'), r = e.getAttribute('data-r'), on = e.getAttribute('data-on') === '1'; if (payTwice(d + '|' + r)) return; if (on && S.tab === 'admin') S.feeJust[d + '|' + r] = [d, r, +e.getAttribute('data-a')]; quick([{ t: 'pay', key: d + '|' + r, on: on }], 'apiPay', d, r, on).then(function (ok) { if (ok && on && S.tab !== 'admin') toast('입금 완료로 표시했어요'); }); },
   'pay-amt': function (e) { S.sheet = { t: 'payamt', date: e.getAttribute('data-d'), room: e.getAttribute('data-r') }; renderSheet(); },
   'payamt-save': function (e) { act('apiPayAmt', e.getAttribute('data-d'), e.getAttribute('data-r'), val('pa_amt')).then(function (ok) { if (ok) { S.sheet = null; renderSheet(); toast('금액을 저장했어요'); } }); },
   'payamt-reset': function (e) { act('apiPayAmt', e.getAttribute('data-d'), e.getAttribute('data-r'), '').then(function (ok) { if (ok) { S.sheet = null; renderSheet(); toast('기본 금액으로 돌렸어요'); } }); },
-  'fee-mon': function (e) { if (e.disabled) return; S.feeMon = shiftMonth(S.feeMon || S.now.today.substr(0, 7), +e.getAttribute('data-n')); render(); },
+  'fee-mon': function (e) { if (e.disabled) return; S.feeMon = shiftMonth(S.feeMon || S.now.today.substr(0, 7), +e.getAttribute('data-n')); S.feeJust = {}; render(); },
+  'fee-go': function (e) { S.feeMon = e.getAttribute('data-m'); S.feeJust = {}; window.scrollTo(0, 0); render(); },
+  'fee-all': function (e) { S.feeOpen = e.getAttribute('data-on') ? true : !S.feeOpen; render(); },
   'ack-all': function () { var ids = unacked().map(function (c) { return c.id; }); quick(ids.map(function (id) { return { t: 'ack', id: id }; }), 'apiAck', ids); },
-  sub: function (e) { S.sub = e.getAttribute('data-v'); S.ask = ''; window.scrollTo(0, 0); render(); },
+  sub: function (e) { S.sub = e.getAttribute('data-v'); S.ask = ''; S.feeJust = {}; window.scrollTo(0, 0); render(); },
   ask: function (e) {
     var k = e.getAttribute('data-k');
     if (S.ask !== k) { S.ask = k; render(); return; }
@@ -1616,7 +1686,7 @@ document.addEventListener('click', function (ev) {
   while (e && e !== document.body && !(e.getAttribute && e.getAttribute('data-act'))) e = e.parentNode;
   if (!e || e === document.body || !e.getAttribute) return;
   var an = e.getAttribute('data-act'), fn = ACT[an];
-  if (fn && S.cached && !/^(tab|sub|day|mon|cell|close|fs|goto-day|refresh|done|ack|ack-all|fee-mon|ins-go|ins-x)$/.test(an)) { toast('새 자료를 불러오는 중이에요. 잠시만요'); return; }
+  if (fn && S.cached && !/^(tab|sub|day|mon|cell|close|fs|goto-day|refresh|done|ack|ack-all|fee-mon|fee-go|fee-all|ins-go|ins-x)$/.test(an)) { toast('새 자료를 불러오는 중이에요. 잠시만요'); return; }
   if (fn) fn(e, ev);
 });
 document.addEventListener('keydown', function (ev) {
@@ -1667,6 +1737,6 @@ try {
 } catch (e) { start('vendor'); }
 })();
 </script>
-<script>(function(){var V='2026-12-23a';setTimeout(function(){fetch(location.pathname+location.search,{cache:'reload'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var V='([^']+)'/);if(m&&m[1]!==V)location.reload()}).catch(function(){})},1500)})();</script>
+<script>(function(){var V='2026-12-27a';setTimeout(function(){fetch(location.pathname+location.search,{cache:'reload'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var V='([^']+)'/);if(m&&m[1]!==V)location.reload()}).catch(function(){})},1500)})();</script>
 </body>
 </html>
