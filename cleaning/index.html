@@ -24,7 +24,7 @@ document.addEventListener('DOMContentLoaded',sweep);window.addEventListener('loa
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{font-size:16px;-webkit-text-size-adjust:100%;background:var(--bg);color-scheme:dark}
 html.fs1{font-size:14.5px}html.fs3{font-size:18.5px}
-body{margin:0;background:var(--bg);color:var(--tx);line-height:1.45;font-weight:400;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Noto Sans KR','Noto Sans CJK KR','Malgun Gothic','Noto Color Emoji',sans-serif}
+body{margin:0;background:var(--bg);color:var(--tx);line-height:1.45;font-weight:400;word-break:keep-all;overflow-wrap:break-word;text-wrap:pretty;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Noto Sans KR','Noto Sans CJK KR','Malgun Gothic','Noto Color Emoji',sans-serif}
 button,input,select,textarea{font:inherit;color:inherit}
 button{border:0;background:none;padding:0;cursor:pointer}
 #app{max-width:520px;margin:0 auto;min-height:100vh;padding-bottom:4.5rem}
@@ -44,7 +44,7 @@ button{border:0;background:none;padding:0;cursor:pointer}
 .ic{border:1px solid var(--ln);border-radius:.55rem;padding:.2rem .6rem;color:var(--sub);white-space:nowrap}
 .ic.on{background:var(--tx);color:var(--bg);font-weight:700}
 .tabs{display:flex;gap:.35rem;padding:.25rem .6rem .55rem}
-.tab{flex:1;display:flex;flex-direction:column;justify-content:center;min-height:2.9rem;text-align:center;border-radius:.7rem;background:var(--pp);color:var(--sub);position:relative;line-height:1.25;font-size:.95rem;white-space:nowrap}
+.tab{flex:1;display:flex;flex-direction:column;justify-content:center;min-height:2.9rem;text-align:center;border-radius:.7rem;background:var(--pp);color:var(--sub);position:relative;line-height:1.25;font-size:min(.95rem,4.9vw);white-space:nowrap}
 .tab small{font-size:.72rem}
 .tab.on{background:var(--tx);color:var(--bg);font-weight:800}
 .badge{position:absolute;top:-.35rem;right:-.1rem;background:var(--red);color:#fff;font-size:.75rem;font-weight:800;border-radius:1rem;min-width:1.3rem;padding:0 .3rem;line-height:1.3rem}
@@ -62,7 +62,7 @@ button{border:0;background:none;padding:0;cursor:pointer}
 .ch .rn{font-size:1.2rem}
 .ch .st{font-size:1.1rem}
 .ch .pw{margin-left:auto;white-space:nowrap}
-.nums{display:flex;gap:1.3rem;margin-top:.5rem;align-items:baseline;flex-wrap:wrap}
+.nums{display:flex;gap:.4rem min(1.3rem,4.2vw);margin-top:.5rem;align-items:baseline;flex-wrap:wrap}
 .tw{display:inline-flex;align-items:baseline;color:var(--sub);white-space:nowrap}
 .tw i{font-style:normal;font-size:1.2rem;margin-right:.35rem;display:inline-flex;align-self:center}
 .twi{flex:0 0 auto;align-self:center}.twi.s{width:1.55rem;height:1.55rem}.twi.b{width:2.25rem;height:2.25rem}
@@ -77,7 +77,7 @@ button{border:0;background:none;padding:0;cursor:pointer}
 .tw.gv i{position:relative;top:-.23em}   
 .tw.st b{font-size:1.7rem}   
 .hint{margin-top:.45rem;font-size:.9rem;color:var(--sub)}
-.memo{margin-top:.55rem;background:var(--pp2);border-radius:.6rem;padding:.5rem .65rem;font-size:1.05rem;word-break:break-all}
+.memo{margin-top:.55rem;background:var(--pp2);border-radius:.6rem;padding:.5rem .65rem;font-size:1.05rem;overflow-wrap:anywhere}
 .donebtn{display:block;width:100%;margin-top:.85rem;background:var(--rc);color:#0B0D10;font-weight:800;font-size:1.15rem;border-radius:.8rem;padding:.75rem 0}
 .donebtn:active{filter:brightness(.8)}
 .donebar{margin-top:.7rem;color:var(--grn);display:flex;justify-content:space-between;align-items:center}
@@ -95,7 +95,7 @@ button{border:0;background:none;padding:0;cursor:pointer}
 .fee .tot b{color:var(--tx);font-size:1.15rem}.fee .tot .g b{color:var(--tx)}.fee .tot .o b{color:#FF9A3D}
 .fee .tot .sm{font-size:.9rem;padding-top:0}
 .fee{container-type:inline-size}.fee .r0{--rc:#98A1AE}
-.fee .tot span{min-width:0}.fee .nw{white-space:nowrap}.fee .tot b{white-space:nowrap;margin-left:.6rem}
+.nw{white-space:nowrap}.fee .tot span{min-width:0}.fee .tot b{white-space:nowrap;margin-left:.6rem}
 .fee .tot .xn{font-size:.9rem;color:#FF9A3D;padding-top:0}.fee .tot span,.fee .af{word-break:keep-all}
 .fee .all{padding:0;overflow:hidden}
 .fee .ah{display:flex;width:100%;align-items:center;justify-content:space-between;gap:.3rem .6rem;flex-wrap:wrap;padding:.8rem .85rem;text-align:left;font-size:1.05rem;color:var(--sub)}
@@ -159,7 +159,7 @@ tr.past{opacity:.4}
 .chead{display:flex;align-items:center;justify-content:space-between;padding:.8rem .875rem .5rem;gap:.5rem;color:var(--sub)}
 .chg{margin:0 .875rem .6rem;background:var(--pp);border-radius:.9rem;padding:.7rem .85rem;display:flex;align-items:center;gap:.6rem}
 .chg .tx{flex:1;min-width:0}
-.c1{display:flex;align-items:center;gap:.5rem;color:var(--sub);font-size:.95rem}
+.c1{display:flex;align-items:center;flex-wrap:wrap;gap:.2rem .5rem;color:var(--sub);font-size:.95rem}
 .c2{font-size:1.15rem;margin-top:.25rem;word-break:keep-all}
 .chg.acked{opacity:.45}
 .ackn{flex:none;background:#2C313B;color:#E6E9EE;font-weight:800;font-size:.95rem;border-radius:.6rem;padding:.35rem .7rem;white-space:nowrap}
@@ -183,17 +183,19 @@ tr.past{opacity:.4}
 .box{margin:.7rem .875rem;background:var(--pp);border-radius:.9rem;padding:.75rem .85rem}
 .box h3{margin:0 0 .5rem;font-size:1.05rem}
 .box p{margin:.3rem 0;font-size:.95rem;color:var(--sub);line-height:1.5}
-.row{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;margin-top:.5rem}
+.row{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;margin-top:.5rem}.row .btn{white-space:normal;max-width:100%}
 .fld{display:block;margin-top:.55rem;font-size:.85rem;color:var(--sub)}
 .fld input,.fld select,.fld textarea{display:block;width:100%;margin-top:.2rem;border:1px solid var(--ln);border-radius:.6rem;padding:.55rem .6rem;font-size:1.05rem;color:var(--tx);background:var(--bg)}
 .fld textarea{min-height:5rem;resize:vertical}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}.two.dt{grid-template-columns:repeat(auto-fit,minmax(min(100%,9.5rem),1fr))}
+.fld input,.fld select,.fld textarea{min-width:0;max-width:100%}.fld input[type=date]{-webkit-appearance:none;appearance:none;min-height:2.8rem;text-align:left}
+input::-webkit-date-and-time-value{min-height:1.4em;text-align:left;margin:0}
 .rr{border-top:1px solid var(--ln);padding:.55rem 0;display:flex;justify-content:space-between;gap:.5rem;align-items:center}
 .rr:first-of-type{border-top:0}
-.rr .a{line-height:1.4}
+.rr{flex-wrap:wrap}.rr .a{line-height:1.4;flex:1 1 7rem;min-width:min-content;overflow-wrap:anywhere}.rr .b{margin-left:auto}
 .rr .a small{display:block;font-size:.85rem;color:var(--sub)}
 .rr .b{display:flex;gap:.3rem;flex:0 0 auto;flex-wrap:wrap;justify-content:flex-end}
-pre.txt{margin:.4rem 0 0;background:var(--bg);border-radius:.6rem;padding:.6rem .7rem;font:inherit;white-space:pre-wrap;word-break:break-all;line-height:1.5}
+pre.txt{margin:.4rem 0 0;background:var(--bg);border-radius:.6rem;padding:.6rem .7rem;font:inherit;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}
 .tag{display:inline-block;font-size:.78rem;border-radius:.4rem;padding:0 .4rem;border:1px solid var(--sub);color:var(--sub);margin-right:.3rem}
 .tag.r{border-color:var(--red);color:var(--red)}.tag.g{border-color:var(--grn);color:var(--grn)}.tag.t{border-color:var(--tx);color:var(--tx)}
 .roomsel{display:flex;gap:.35rem;flex-wrap:wrap;margin-top:.25rem}
@@ -1116,7 +1118,7 @@ function cardHtml(date, room, c) {
   
   if (c.k === 'clean') out += '<div class="nums">' + num(IC.night, c.n, '박') + num(TW_S, c.small, '', ' st') + num(TW_B, c.big) + num(IC.guest, c.g, '', ' g') + '</div>';
   else if (c.k === 'nosame') out += '<div class="nums">' + (c.next ? num(IC.night, c.next.n, '박') : '') + num(TW_S, c.small, '', ' st') + num(TW_B, c.big) + (c.next ? num(IC.guest, c.next.g, '', ' g') : '') + '</div>';
-  else if (c.k === 'stay') { var st = stayOf(room, date); if (st) out += '<div class="hint">' + L.mdwLabel(st.checkin) + ' ~ ' + L.mdwLabel(st.checkout) + ' · ' + IC.guest + ' ' + st.guests + '</div>'; }
+  else if (c.k === 'stay') { var st = stayOf(room, date); if (st) out += '<div class="hint">' + dw(st.checkin) + ' ~ ' + dw(st.checkout) + ' · ' + IC.guest + ' ' + st.guests + '</div>'; }
   if (on && c.notes && c.notes.length) out += '<div class="memo">' + c.notes.map(function (t) { return IC.note + ' ' + h(t); }).join('<br>') + '</div>';
   if (on && date <= n.today && date >= L.addDays(n.today, -2)) {
     var at = S.D.done[date + '|' + room];
@@ -1213,7 +1215,7 @@ function noteItems(str, room, date) {
   }
   return out.filter(function (t) { return t.trim(); });
 }
-function noteLine(t) { t = String(t).trim(); return /^[*\-·•▪.]/.test(t) ? t : '* ' + t; }
+function noteLine(t) { t = String(t).trim(); return /^[*\-·•▪.]/.test(t) ? t : '*\u00a0' + t; }
 // 같은 칸에서 이 줄에 밀려 빠진 옛 줄에 떠 있던 전달사항(이 기기가 아직 확인 안 했고, 밀려날 때 화면에 남아 있던 것) — 남는 줄에 같이 보여 준다
 function carriedNotes(c) {
   var cs = S.D.changes || [], ord = chgOrder(cs), out = [];
@@ -1247,7 +1249,7 @@ function chgHtml(c) {
   var right = admin ? '<div class="chr"><span class="ackn' + (n ? '' : ' wait') + '">' + (n ? n + '명 확인' : '확인 전') + '</span>'
       + '<button class="btn sm red' + (asked ? ' on' : '') + '" data-act="ask" data-k="chg:' + h(c.id) + '">' + (asked ? '한 번 더 누르면 삭제' : '삭제') + '</button></div>'
     : (seen ? '' : '<button class="btn fill" data-act="ack" data-id="' + h(c.id) + '">확인</button>');
-  return '<div class="chg' + (seen && !admin ? ' acked' : '') + '"><div class="tx"><div class="c1"><span class="rn ' + RC[c.room] + '">' + h(roomName(c.room)) + '</span>' + L.mdwLabel(c.date) + '</div><div class="c2' + (c.kind === '취소' ? ' cx' : '') + '">' + chgBody(c) + '</div></div>'
+  return '<div class="chg' + (seen && !admin ? ' acked' : '') + '"><div class="tx"><div class="c1"><span class="rn ' + RC[c.room] + '">' + h(roomName(c.room)) + '</span>' + dw(c.date) + '</div><div class="c2' + (c.kind === '취소' ? ' cx' : '') + '">' + chgBody(c) + '</div></div>'
     + right + '</div>';
 }
 function viewChg() {
@@ -1265,17 +1267,19 @@ function viewChg() {
 }
 
 
+/* '7일(목)'은 한 덩어리로(7일 / (목) 처럼 줄이 갈라지지 않게) */
+function dw(d) { return L.mdwLabel(d).replace(/ (.+)$/, ' <span class="nw">$1</span>'); }
 function resLine(r) {
   var ok = L.isYmd(r.checkin) && L.isYmd(r.checkout);
-  return (ok ? L.mdwLabel(r.checkin) + ' ~ ' + L.mdwLabel(r.checkout) + ' · ' + L.diffDays(r.checkin, r.checkout) + '박' : (L.isYmd(r.checkin) ? L.mdwLabel(r.checkin) + ' 입실' : '날짜 모름')) + (r.guests ? ' · ' + r.guests + '명' : '');
+  return (ok ? dw(r.checkin) + ' ~ ' + dw(r.checkout) + '&nbsp;· ' + L.diffDays(r.checkin, r.checkout) + '박' : (L.isYmd(r.checkin) ? dw(r.checkin) + ' 입실' : '날짜 모름')) + (r.guests ? '&nbsp;· ' + r.guests + '명' : '');
 }
 function adminTodo() {
   var A = S.A, out = '', pend = A.res.filter(function (r) { return r.status === '확인필요'; });
   pend.forEach(function (r) {
     var rooms = L.ROOM_IDS.indexOf(r.room) >= 0 ? [r.room] : L.SMALL_ROOMS;
-    out += '<div class="box" style="border-color:var(--red)"><h3>' + h(r.platform) + ' 새 예약 — 채워 주세요</h3><p>예약번호 ' + h(r.resNo) + ' · 체크인 ' + (L.isYmd(r.checkin) ? L.mdwLabel(r.checkin) : '모름') + '<br>' + h(r.memo) + '</p>'
+    out += '<div class="box" style="border-color:var(--red)"><h3>' + h(r.platform) + ' 새 예약 — 채워 주세요</h3><p>예약번호 ' + h(r.resNo) + ' · 체크인 ' + (L.isYmd(r.checkin) ? dw(r.checkin) : '모름') + '<br>' + h(r.memo) + '</p>'
       + '<label class="fld">호실<select id="p_room_' + h(r.id) + '">' + rooms.map(function (x) { return '<option value="' + x + '">' + h(roomName(x)) + '</option>'; }).join('') + '</select></label>'
-      + '<div class="two"><label class="fld">체크아웃<input type="date" id="p_co_' + h(r.id) + '" min="' + h(r.checkin) + '"></label><label class="fld">인원(성인+아동)<input type="number" inputmode="numeric" min="1" id="p_g_' + h(r.id) + '"></label></div>'
+      + '<div class="two dt"><label class="fld">체크아웃<input type="date" id="p_co_' + h(r.id) + '" min="' + h(r.checkin) + '"></label><label class="fld">인원(성인+아동)<input type="number" inputmode="numeric" min="1" id="p_g_' + h(r.id) + '"></label></div>'
       + '<div class="row"><button class="btn fill" data-act="pend-save" data-id="' + h(r.id) + '">저장</button><button class="btn red" data-act="ask" data-k="del:' + h(r.id) + '">' + (S.ask === 'del:' + r.id ? '정말 지울까요? 한 번 더 누르면 지워요' : '이 예약 지우기') + '</button></div></div>';
   });
   A.todo.forEach(function (t) {
@@ -1311,7 +1315,7 @@ function adminNotes() {
   var list = S.D.notes.filter(function (x) { return x.date >= L.addDays(t, -1); }).sort(function (a, b) { return a.date < b.date ? -1 : 1; });
   out += '<div class="box"><h3>써 둔 전달사항</h3>' + (list.map(function (x) {
     var c = dayCells(x.date)[x.room], on = L.isCleaning(c.k);
-    return '<div class="rr"><div class="a">' + L.mdwLabel(x.date) + ' · ' + h(roomName(x.room)) + ' <span class="tag ' + (on ? 'g' : 'r') + '">' + (on ? '그날 청소 있음' : '그날 청소 없음') + '</span><small style="font-size:1rem;color:var(--ink)">* ' + h(x.text) + '</small></div><div class="b"><button class="btn sm red" data-act="note-del" data-id="' + h(x.id) + '">지우기</button></div></div>';
+    return '<div class="rr"><div class="a">' + dw(x.date) + ' · ' + h(roomName(x.room)) + ' <span class="tag ' + (on ? 'g' : 'r') + '">' + (on ? '그날 청소 있음' : '그날 청소 없음') + '</span><small style="font-size:1rem;color:var(--ink)">*&nbsp;' + h(x.text) + '</small></div><div class="b"><button class="btn sm red" data-act="note-del" data-id="' + h(x.id) + '">지우기</button></div></div>';
   }).join('') || '<p>써 둔 전달사항이 없어요</p>') + '</div>';
   return out;
 }
@@ -1543,12 +1547,12 @@ function renderSheet() {
     title = x.id ? '예약 고치기' : '예약 직접 넣기';
     body = '<div class="pad"><label class="fld">호실<select id="r_room">' + L.ROOM_IDS.map(function (r) { return '<option value="' + r + '"' + (x.room === r ? ' selected' : '') + '>' + h(roomName(r)) + '</option>'; }).join('') + '</select></label>'
       + '<div class="two"><label class="fld">플랫폼<select id="r_pf">' + S.A.platforms.map(function (p) { return '<option' + (x.platform === p ? ' selected' : '') + '>' + h(p) + '</option>'; }).join('') + '</select></label><label class="fld">예약번호<input id="r_no" value="' + h(x.resNo) + '" autocomplete="off"></label></div>'
-      + '<div class="two"><label class="fld">체크인<input type="date" id="r_ci" value="' + h(x.checkin) + '"></label><label class="fld">체크아웃<input type="date" id="r_co" value="' + h(x.checkout) + '"></label></div>'
+      + '<div class="two dt"><label class="fld">체크인<input type="date" id="r_ci" value="' + h(x.checkin) + '"></label><label class="fld">체크아웃<input type="date" id="r_co" value="' + h(x.checkout) + '"></label></div>'
       + '<div class="two"><label class="fld">인원(성인+아동)<input type="number" inputmode="numeric" min="1" id="r_g" value="' + h(x.guests) + '"></label><label class="fld">메모<input id="r_memo" value="' + h(x.memo) + '"></label></div>'
       + '<div class="row"><button class="btn fill" data-act="res-save" data-id="' + h(x.id || '') + '">저장</button></div></div>';
   } else if (sh.t === 'payamt') {
     var pp = L.payOf(S.D.pay, sh.date, sh.room);
-    title = '청소비 금액 · ' + h(roomName(sh.room)) + ' ' + L.mdwLabel(sh.date);
+    title = '청소비 금액 · ' + h(roomName(sh.room)) + ' ' + dw(sh.date);
     body = '<div class="pad"><label class="fld">이 청소 금액(원)<input type="number" inputmode="numeric" min="0" step="1000" id="pa_amt" value="' + pp.amt + '"></label>'
       + '<p style="margin:.4rem 0 0;color:var(--sub);font-size:.9rem">기본 금액 ' + L.won(pp.base) + ' — 추가금이 있을 때만 바꿔 주세요</p>'
       + '<div class="row"><button class="btn fill" data-act="payamt-save"' + ' data-d="' + sh.date + '" data-r="' + sh.room + '">저장</button>' + (pp.custom ? '<button class="btn" data-act="payamt-reset" data-d="' + sh.date + '" data-r="' + sh.room + '">기본 금액으로</button>' : '') + '</div></div>';
@@ -1748,6 +1752,6 @@ try {
 } catch (e) { start('vendor'); }
 })();
 </script>
-<script>(function(){var V='2026-12-27b';setTimeout(function(){fetch(location.pathname+location.search,{cache:'reload'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var V='([^']+)'/);if(m&&m[1]!==V)location.reload()}).catch(function(){})},1500)})();</script>
+<script>(function(){var V='2026-12-27c';setTimeout(function(){fetch(location.pathname+location.search,{cache:'reload'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var V='([^']+)'/);if(m&&m[1]!==V)location.reload()}).catch(function(){})},1500)})();</script>
 </body>
 </html>
